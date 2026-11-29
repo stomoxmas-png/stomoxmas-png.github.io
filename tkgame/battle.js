@@ -24,10 +24,18 @@ const BATTLE = {
 // 4 は大剣士（進化で使えるようにしたときだけ）
 const SELECT_KEYS = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
 const ENEMY_TYPES = {
-  // speed は進む速さ（px/秒）。種類ごとに違う。すり抜けできるので、速い敵は遅い敵を追い越す
-  near: { range: 1, hp: 8, atk: 2, interval: 1.0, speed: 75, color: '#ffb020' },
-  far:  { range: 3, hp: 5, atk: 1, interval: 1.5, speed: 35, color: '#b57bff' },
+  // speed は進む速さ（px/秒）
+  // 敵のステータスは、味方と同じ数字: 近い敵＝剣士（レベル1）、遠い敵＝弓使い（レベル1）。移動の速さも味方と同じ
+  near: { range: 1, hp: 3, atk: 5, interval: 0.8, speed: BATTLE.playerSpeed, color: '#ffb020' },
+  far:  { range: 2, hp: 3, atk: 4, interval: 1.2, speed: BATTLE.playerSpeed, color: '#b57bff' },
+  // 大剣士の敵: こちらが大剣士を解放したときだけ出てくる。ステータスは味方の大剣士（レベル1）と同じ。体が大きく、絵も同じ（鎧と大きな剣）
+  great: { range: 1, hp: 7, atk: 7, interval: 1.2, speed: BATTLE.playerSpeed, size: 1.4, body: 70, color: '#ff5a3d' },
 };
+
+// 敵の出る順番。こちらが大剣士を解放していると、4体に1体、大剣士の敵が出てくる
+function enemyOrder() {
+  return isUnlocked('great') ? [...BATTLE.spawnOrder, 'great'] : BATTLE.spawnOrder;
+}
 
 const bq = (id) => document.getElementById(id);
 let B = null; // 戦闘の状態（戦闘中だけ入っている）
@@ -35,6 +43,7 @@ let B = null; // 戦闘の状態（戦闘中だけ入っている）
 // ===== 絵（画像は使わずコードで描く） =====
 function enemySvg(type) {
   const c = ENEMY_TYPES[type].color;
+  if (type === 'great') return greatSvg(c); // 味方の大剣士と同じ絵（main.js）
   let art;
   if (type === 'near') {
     art = `
@@ -254,7 +263,8 @@ function tick(now) {
 
 // 体がぶつかる距離（体の大きいキャラは長い）
 function bodyOf(unit) {
-  return Math.max(BATTLE.body, (unit.ch && unit.ch.body) || 0);
+  const kind = unit.ch || unit.t; // 味方は ch、敵は t（種類の定義）
+  return Math.max(BATTLE.body, (kind && kind.body) || 0);
 }
 
 // 味方 a の射程（段階の範囲）に、相手の位置が入っているか
@@ -292,7 +302,8 @@ function hurtAlly(a, amount) {
 }
 
 function spawnEnemy() {
-  const key = BATTLE.spawnOrder[B.spawnIdx++ % BATTLE.spawnOrder.length];
+  const order = enemyOrder();
+  const key = order[B.spawnIdx++ % order.length];
   const t = ENEMY_TYPES[key];
   const e = {
     key, t, hp: t.hp, maxHp: t.hp, atk: t.atk,
@@ -300,7 +311,7 @@ function spawnEnemy() {
     cd: t.interval * 0.5,
     lane: B.spawned % BATTLE.lanes,
   };
-  e.el = makeUnit('enemy', enemySvg(key), t.color, 45);
+  e.el = makeUnit('enemy', enemySvg(key), t.color, 45 * (t.size || 1), t.size || 1);
   B.enemies.push(e);
   B.spawned++;
 }
@@ -344,7 +355,7 @@ function update(dt) {
       }
     } else {
       // 攻撃できない敵が体にぶつかる距離にいる間は先に進めない（味方どうしは邪魔にならない）
-      const blocked = B.enemies.some((e) => e.hp > 0 && Math.abs(a.x - e.x) < bodyOf(a))
+      const blocked = B.enemies.some((e) => e.hp > 0 && Math.abs(a.x - e.x) < Math.max(bodyOf(a), bodyOf(e)))
         || a.x - B.base.x <= bodyOf(a);
       if (!blocked) a.x -= BATTLE.playerSpeed * dt;
     }
@@ -371,7 +382,7 @@ function update(dt) {
         hurtAlly(target, e.atk);
       }
     } else {
-      const blocked = alive.some((a) => a.x > e.x && a.x - e.x < bodyOf(a))
+      const blocked = alive.some((a) => a.x > e.x && a.x - e.x < Math.max(bodyOf(a), bodyOf(e)))
         || e.x >= BATTLE.enemyMaxX;
       if (!blocked) e.x = Math.min(BATTLE.enemyMaxX, e.x + e.t.speed * dt);
     }
