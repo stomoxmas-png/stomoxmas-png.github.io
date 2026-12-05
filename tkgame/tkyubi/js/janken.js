@@ -1,8 +1,8 @@
-// じゃんけん: 3勝先取。3手（グー・チョキ・パー）と5手（＋トカゲ・スポック）を切り替えられる。
+// じゃんけん: 1・3・5回勝負を選べる（先取: 1回=1勝、3回=2勝、5回=3勝。あいこは回数に数えない）。3手（グー・チョキ・パー）と5手（＋トカゲ・スポック）を切り替えられる。
 // 勝ち負けの図（矢印は「勝つ」向き）を画面に表示する。
 
 (() => {
-  const WIN_SCORE = 3;
+  const DEFAULT_SERIES = 5; // 5回勝負 = 3勝先取（これまでと同じ）
   const HANDS = {
     rock:     { emoji: "✊",  name: "グー" },
     scissors: { emoji: "✌️", name: "チョキ" },
@@ -35,10 +35,12 @@
   };
 
   let mode = 3;
+  let series = DEFAULT_SERIES; // 1 / 3 / 5 回勝負
   let score = { p: 0, c: 0 };
   let busy = false;
   let gameId = 0;
 
+  const winScore = () => (series + 1) / 2; // 先に取る勝ち数
   const keys = () => MODES[mode].hands;
   const beatsOf = () => MODES[mode].beats;
 
@@ -162,6 +164,19 @@
     });
   }
 
+  function renderSeriesSwitch() {
+    $("j-series").querySelectorAll("[data-series]").forEach((b) => {
+      b.classList.toggle("ghost", Number(b.dataset.series) !== series);
+    });
+    $("j-vs").textContent = series === 1 ? "1回勝負（先に1勝）" : `${series}回勝負（先に${winScore()}勝）`;
+  }
+
+  function setSeries(n) {
+    if (n === series) return;
+    series = n;
+    reset();
+  }
+
   function setMode(m) {
     if (m === mode) return;
     mode = m;
@@ -180,6 +195,7 @@
     $("j-choices").classList.remove("hidden");
     $("j-end").classList.add("hidden");
     renderModeSwitch();
+    renderSeriesSwitch();
     renderChoices();
     renderDiagram();
   }
@@ -225,8 +241,8 @@
     $("j-score-p").textContent = score.p;
     $("j-score-c").textContent = score.c;
 
-    if (score.p >= WIN_SCORE || score.c >= WIN_SCORE) {
-      const won = score.p >= WIN_SCORE;
+    if (score.p >= winScore() || score.c >= winScore()) {
+      const won = score.p >= winScore();
       setMessage(
         $("j-message"),
         won ? "🎉 あなたの勝利！" : "😢 CPUの勝利…",
@@ -240,6 +256,9 @@
 
   $("j-mode").querySelectorAll("[data-mode]").forEach((b) => {
     b.addEventListener("click", () => setMode(Number(b.dataset.mode)));
+  });
+  $("j-series").querySelectorAll("[data-series]").forEach((b) => {
+    b.addEventListener("click", () => setSeries(Number(b.dataset.series)));
   });
   $("j-again").addEventListener("click", reset);
   screenHandlers.janken = reset;

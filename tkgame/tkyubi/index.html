@@ -35,9 +35,15 @@
         <button class="btn small ghost" data-mode="5">5手</button>
       </div>
 
+      <div id="j-series" class="mode-switch">
+        <button class="btn small ghost" data-series="1">1回勝負</button>
+        <button class="btn small ghost" data-series="3">3回勝負</button>
+        <button class="btn small" data-series="5">5回勝負</button>
+      </div>
+
       <div class="scoreboard">
         <div>あなた <strong id="j-score-p">0</strong></div>
-        <div class="vs">3勝で勝ち</div>
+        <div class="vs"><span id="j-vs">3勝で勝ち</span></div>
         <div>CPU <strong id="j-score-c">0</strong></div>
       </div>
 
