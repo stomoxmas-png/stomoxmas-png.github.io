@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>タイピング大戦争</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="screen">
+
+    <!-- ホーム -->
+    <section class="view" id="view-home">
+      <h1 class="game-title">タイピング大戦争</h1>
+      <div class="points">
+        <span class="points-label">ポイント</span>
+        <span class="points-value js-points">0</span>
+      </div>
+      <nav class="menu">
+        <button class="neon-btn go" data-action="start">出撃</button>
+        <button class="neon-btn up" data-action="upgrade">強化</button>
+        <button class="neon-btn ty" data-action="typing">タイピング</button>
+      </nav>
+      <button class="reset-btn" data-action="reset">リセット</button>
+    </section>
+
+    <!-- 強化 -->
+    <section class="view" id="view-upgrade">
+      <h2 class="view-title">強化</h2>
+      <div class="points">
+        <span class="points-label">ポイント</span>
+        <span class="points-value js-points">0</span>
+      </div>
+      <div class="upgrade-list" id="upgrade-list"></div>
+      <aside class="history">
+        <h3>ポイントの消費履歴</h3>
+        <ul id="history-list"></ul>
+      </aside>
+      <p class="upgrade-note" id="upgrade-note"></p>
+      <button class="back" data-nav="home">もどる</button>
+    </section>
+
+    <!-- タイピングの練習: モードえらび -->
+    <section class="view" id="view-practice-select">
+      <h2 class="view-title">タイピング</h2>
+      <p class="practice-intro">打った文字のぶん ポイントがもらえる（1文字 1pt）　ミスすると 1pt へる</p>
+      <div class="stage-list">
+        <button class="stage-card pm p60" data-practice="60">
+          <span class="stage-no">60秒モード</span>
+          <span class="stage-name">60<small>秒</small></span>
+          <span class="pm-note">1文字 1pt<br><em>ミスは -1pt</em></span>
+          <span class="pm-best" id="best-60"></span>
+        </button>
+        <button class="stage-card pm p90" data-practice="90">
+          <span class="stage-no">90秒モード</span>
+          <span class="stage-name">90<small>秒</small></span>
+          <span class="pm-note">1文字 1pt<br><em>ミスは -1pt</em></span>
+          <span class="pm-best" id="best-90"></span>
+        </button>
+        <button class="stage-card pm p120" data-practice="120">
+          <span class="stage-no">120秒モード</span>
+          <span class="stage-name">120<small>秒</small></span>
+          <span class="pm-note">1文字 1pt<br><em>ミスは -1pt</em></span>
+          <span class="pm-best" id="best-120"></span>
+        </button>
+      </div>
+      <button class="back" data-nav="home">もどる</button>
+    </section>
+
+    <!-- タイピングの練習 -->
+    <section class="view" id="view-practice">
+      <div class="pr-top">
+        <div class="pr-left">
+          <div class="pr-mode" id="pr-mode"></div>
+          <div class="pr-rule" id="pr-rule"></div>
+          <div class="pr-best" id="pr-best"></div>
+        </div>
+        <div class="pr-timebox">
+          <div class="pr-time"><b id="pr-time">0</b><span>秒</span></div>
+          <div class="pr-bar"><i id="pr-bar"></i></div>
+        </div>
+        <div class="pr-stats">
+          <div>打った言葉 <b id="pr-words">0</b></div>
+          <div>ポイント <b id="pr-points">0</b></div>
+          <div>ミス <b id="pr-miss">0</b></div>
+        </div>
+      </div>
+      <div class="typing-panel pr-panel" id="practice-panel">
+        <div class="tp-body">
+          <div class="tp-text" id="pr-text"></div>
+          <div class="tp-yomi" id="pr-yomi"></div>
+          <div class="tp-romaji" id="pr-romaji"></div>
+        </div>
+      </div>
+      <p class="pr-hint">ローマ字で打とう　<kbd>Esc</kbd>でやめる（やめるとポイントは変わらない）</p>
+      <div class="countdown" id="practice-count" hidden></div>
+      <div class="battle-result" id="practice-result" hidden>
+        <p class="result-text win">しゅうりょう！</p>
+        <p class="result-sub" id="result-points"></p>
+        <p class="pr-score" id="result-score"></p>
+        <p class="pr-newbest" id="result-best"></p>
+        <p class="pr-clamp" id="result-clamp" hidden>ゲームのポイントは 0 より少なくならないよ</p>
+        <div class="pr-summary">
+          <div>打った言葉 <b id="result-words">0</b></div>
+          <div>打った文字 <b id="result-keys">0</b></div>
+          <div>ミス <b id="result-miss">0</b></div>
+          <div>1分あたり <b id="result-speed">0</b>文字</div>
+        </div>
+        <div class="result-btns">
+          <button id="practice-retry">もう一度<kbd>Enter</kbd></button>
+          <button id="practice-quit">えらびなおす<kbd>Esc</kbd></button>
+        </div>
+      </div>
+      <button class="back" data-nav="practice-select">やめる</button>
+    </section>
+
+    <!-- ステージ選択 -->
+    <section class="view" id="view-stages">
+      <h2 class="view-title">ステージ選択</h2>
+      <div class="stage-list">
+        <button class="stage-card easy" data-stage="easy">
+          <span class="stage-no">STAGE 1</span>
+          <span class="stage-name">かんたん</span>
+        </button>
+        <button class="stage-card normal" data-stage="normal">
+          <span class="stage-no">STAGE 2</span>
+          <span class="stage-name">ふつう</span>
+        </button>
+        <button class="stage-card hard" data-stage="hard">
+          <span class="stage-no">STAGE 3</span>
+          <span class="stage-name">むずかしい</span>
+        </button>
+      </div>
+      <button class="back" data-nav="home">もどる</button>
+    </section>
+
+    <!-- 戦闘画面 -->
+    <section class="view" id="view-battle">
+      <div class="battle-head">
+        <div class="hud hud-left" id="hud-player">
+          <span class="hud-name" id="hud-player-name"></span>
+          <span class="hud-bar"><i id="hud-player-bar"></i></span>
+          <b id="hud-player-hp"></b>
+        </div>
+        <span class="battle-stage" id="battle-stage"></span>
+        <div class="hud hud-right">
+          <span class="hud-name">敵拠点</span>
+          <span class="hud-bar"><i id="hud-base-bar"></i></span>
+          <b id="hud-base-hp"></b>
+        </div>
+      </div>
+      <div class="battle-field" id="battle-field">
+        <div class="ground"></div>
+        <div id="units"></div>
+        <div class="countdown" id="battle-count" hidden></div>
+        <div class="battle-result" id="battle-result" hidden>
+          <p class="result-text" id="result-text"></p>
+          <p class="result-sub" id="result-sub"></p>
+          <div class="result-btns">
+            <button id="result-retry">もう一度<kbd>Enter</kbd></button>
+            <button id="result-stages">ステージ選択へ<kbd>Esc</kbd></button>
+          </div>
+        </div>
+      </div>
+      <div class="versus">
+        <div class="typing-panel enemy-panel" id="enemy-panel">
+          <div class="tp-label" id="ep-label"></div>
+          <div class="tp-body">
+            <div class="tp-text" id="ep-text"></div>
+            <div class="tp-yomi" id="ep-yomi"></div>
+            <div class="tp-romaji" id="ep-romaji"></div>
+          </div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="typing-panel" id="typing-panel">
+          <div class="tp-label" id="tp-label"></div>
+          <div class="tp-body">
+            <div class="tp-text" id="tp-text"></div>
+            <div class="tp-yomi" id="tp-yomi"></div>
+            <div class="tp-romaji" id="tp-romaji"></div>
+          </div>
+        </div>
+      </div>
+      <div class="summon-bar" id="summon-bar"></div>
+      <p class="summon-hint">ローマ字で打つとキャラが出る　<kbd>1</kbd>〜<kbd>5</kbd>・<kbd>←</kbd><kbd>→</kbd>でキャラを選ぶ</p>
+      <button class="back" data-nav="stages">やめる</button>
+    </section>
+
+  </div>
+
+  <div class="confirm" id="confirm" hidden>
+    <div class="confirm-box">
+      <p class="confirm-title">本当にリセットしますか？</p>
+      <p class="confirm-text">ポイント・レベル・大剣士の解放・使ったポイントの履歴・練習の最高記録が、<br>ぜんぶ消えて、最初にもどります。<br><b>もとにもどすことは できません。</b></p>
+      <div class="confirm-btns">
+        <button id="confirm-no">やめる</button>
+        <button id="confirm-yes" class="danger">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script src="typing.js"></script>
+<script src="battle.js"></script>
+<script src="practice.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

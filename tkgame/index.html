@@ -1,103 +1,117 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
-<title>TM大戦争</title>
-<link rel="stylesheet" href="style.css">
+<title>TKゲーム</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+:root {
+  --bg-1: #0b1026;
+  --bg-2: #1a1446;
+  --cyan: #38e8ff;
+  --magenta: #ff4fd8;
+  --font: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px 40px;
+  background: radial-gradient(ellipse at 50% 0%, var(--bg-2), var(--bg-1) 70%) fixed;
+  color: #fff;
+  font-family: var(--font);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 8vw, 56px);
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(56, 232, 255, 0.6), 0 0 40px rgba(255, 79, 216, 0.35);
+}
+.lead { margin: 10px 0 40px; color: #b9c2e8; }
+.games {
+  width: 100%;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 22px;
+  border: 2px solid rgba(56, 232, 255, 0.35);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.card:hover, .card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--magenta);
+  box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
+  outline: none;
+}
+.icon { font-size: 48px; line-height: 1; }
+.name { font-size: 22px; font-weight: 700; }
+.desc { margin: 0; color: #b9c2e8; font-size: 14px; line-height: 1.6; flex: 1; }
+.tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 232, 255, 0.15);
+  color: var(--cyan);
+  font-size: 12px;
+}
+/* パソコン用のゲームは目立たせる */
+.tag.pc {
+  padding: 5px 12px;
+  background: var(--magenta);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+/* タッチ端末（スマホ・タブレット）で開いたときの注意 */
+.pc-note { display: none; margin: 0; color: #ffd0f3; font-size: 12px; line-height: 1.5; }
+@media (pointer: coarse) {
+  .card.pc-only { opacity: 0.75; }
+  .card.pc-only .pc-note { display: block; }
+}
+</style>
 </head>
 <body>
-<div id="stage">
-  <div id="screen">
+  <h1>TKゲーム</h1>
+  <p class="lead">あそぶゲームをえらんでね</p>
 
-    <!-- ホーム -->
-    <section class="view" id="view-home">
-      <h1 class="game-title">TM大戦争</h1>
-      <div class="points">
-        <span class="points-label">ポイント</span>
-        <span class="points-value js-points">0</span>
-      </div>
-      <nav class="menu">
-        <button class="neon-btn go" data-action="start">出撃</button>
-        <button class="neon-btn up" data-action="upgrade">強化</button>
-      </nav>
-    </section>
+  <main class="games">
+    <a class="card" href="tkdaisensou/index.html">
+      <span class="icon">⚔️</span>
+      <span class="name">TM大戦争</span>
+      <p class="desc">剣・盾・弓を出して、敵の拠点をたおそう。ポイントでキャラを強化できる。</p>
+    </a>
 
-    <!-- 強化 -->
-    <section class="view" id="view-upgrade">
-      <h2 class="view-title">強化</h2>
-      <div class="points">
-        <span class="points-label">ポイント</span>
-        <span class="points-value js-points">0</span>
-      </div>
-      <div class="upgrade-list" id="upgrade-list"></div>
-      <aside class="history">
-        <h3>ポイントの消費履歴</h3>
-        <ul id="history-list"></ul>
-      </aside>
-      <p class="upgrade-note" id="upgrade-note"></p>
-      <button class="back" data-nav="home">もどる</button>
-    </section>
+    <a class="card pc-only" href="tktyping/index.html">
+      <span class="icon">⌨️</span>
+      <span class="name">タイピング大戦争</span>
+      <p class="desc">お題を打ち切ってキャラを出す、タイピングで戦う大戦争。練習モードもある。<br><b>パソコンのキーボードで遊ぶゲーム</b>です。</p>
+      <p class="pc-note">⚠ キーボードが必要です。スマホでは遊べないので、パソコンで開いてね。</p>
+      <span class="tag pc">💻 パソコン専用</span>
+    </a>
 
-    <!-- ステージ選択 -->
-    <section class="view" id="view-stages">
-      <h2 class="view-title">ステージ選択</h2>
-      <div class="stage-list">
-        <button class="stage-card easy" data-stage="easy">
-          <span class="stage-no">STAGE 1</span>
-          <span class="stage-name">かんたん</span>
-        </button>
-        <button class="stage-card normal" data-stage="normal">
-          <span class="stage-no">STAGE 2</span>
-          <span class="stage-name">ふつう</span>
-        </button>
-        <button class="stage-card hard" data-stage="hard">
-          <span class="stage-no">STAGE 3</span>
-          <span class="stage-name">むずかしい</span>
-        </button>
-      </div>
-      <button class="back" data-nav="home">もどる</button>
-    </section>
-
-    <!-- 戦闘画面 -->
-    <section class="view" id="view-battle">
-      <div class="battle-head">
-        <div class="hud hud-left" id="hud-player">
-          <span class="hud-name" id="hud-player-name"></span>
-          <span class="hud-bar"><i id="hud-player-bar"></i></span>
-          <b id="hud-player-hp"></b>
-        </div>
-        <span class="battle-stage" id="battle-stage"></span>
-        <div class="hud hud-right">
-          <span class="hud-name">敵拠点</span>
-          <span class="hud-bar"><i id="hud-base-bar"></i></span>
-          <b id="hud-base-hp"></b>
-        </div>
-      </div>
-      <div class="battle-field" id="battle-field">
-        <div class="ground"></div>
-        <div id="units"></div>
-        <div class="battle-result" id="battle-result" hidden>
-          <p class="result-text" id="result-text"></p>
-          <p class="result-sub" id="result-sub"></p>
-          <div class="result-btns">
-            <button id="result-retry">もう一度<kbd>Enter</kbd></button>
-            <button id="result-stages">ステージ選択へ<kbd>Esc</kbd></button>
-          </div>
-        </div>
-      </div>
-      <div class="summon-bar" id="summon-bar"></div>
-      <p class="summon-hint"><kbd>スペース</kbd>で出す　<kbd>1</kbd>〜<kbd>4</kbd>・<kbd>←</kbd><kbd>→</kbd>で選ぶ　（クリックでも出せる）</p>
-      <button class="back" data-nav="stages">やめる</button>
-    </section>
-
-  </div>
-
-  <div id="toast" role="status"></div>
-</div>
-
-<script src="battle.js"></script>
-<script src="main.js"></script>
+    <a class="card" href="tkyubi/index.html">
+      <span class="icon">🙌</span>
+      <span class="name">手遊びゲーム</span>
+      <p class="desc">じゃんけん・指スマ・ccレモン・割り箸。CPUと対戦しよう。</p>
+      <span class="tag">スマホOK</span>
+    </a>
+  </main>
 </body>
 </html>

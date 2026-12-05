@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手遊びゲーム</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- メニュー -->
+    <section id="screen-menu" class="screen active">
+      <h1>手遊びゲーム</h1>
+      <p class="lead">CPUと対戦しよう</p>
+      <div class="menu-buttons">
+        <button class="btn big" data-goto="janken">✌️ じゃんけん</button>
+        <button class="btn big" data-goto="yubisuma">👍 指スマ</button>
+        <button class="btn big" data-goto="lemon">🍋 ccレモン</button>
+        <button class="btn big" data-goto="waribashi">🥢 割り箸</button>
+      </div>
+    </section>
+
+    <!-- じゃんけん -->
+    <section id="screen-janken" class="screen">
+      <header class="game-header">
+        <button class="btn small ghost" data-goto="menu">← メニュー</button>
+        <h2>じゃんけん</h2>
+      </header>
+
+      <div id="j-mode" class="mode-switch">
+        <button class="btn small" data-mode="3">3手</button>
+        <button class="btn small ghost" data-mode="5">5手</button>
+      </div>
+
+      <div class="scoreboard">
+        <div>あなた <strong id="j-score-p">0</strong></div>
+        <div class="vs">3勝で勝ち</div>
+        <div>CPU <strong id="j-score-c">0</strong></div>
+      </div>
+
+      <div class="arena">
+        <div class="hand-view"><span id="j-hand-p">❔</span><small>あなた</small></div>
+        <div class="hand-view"><span id="j-hand-c">❔</span><small>CPU</small></div>
+      </div>
+
+      <p id="j-message" class="message">手を選んでね</p>
+
+      <div id="j-choices" class="choices wrap"></div>
+
+      <div id="j-end" class="end-buttons hidden">
+        <button id="j-again" class="btn">もう一度</button>
+        <button class="btn ghost" data-goto="menu">メニューへ</button>
+      </div>
+
+      <details class="rules" open>
+        <summary>勝ち負けの図</summary>
+        <div id="j-diagram" class="diagram"></div>
+        <p class="diagram-note">矢印は「勝つ」向き（<b>A → B</b> は A が B に勝つ）</p>
+        <ul id="j-rule-list"></ul>
+      </details>
+    </section>
+
+    <!-- 指スマ -->
+    <section id="screen-yubisuma" class="screen">
+      <header class="game-header">
+        <button class="btn small ghost" data-goto="menu">← メニュー</button>
+        <h2>指スマ</h2>
+      </header>
+
+      <div id="y-mode" class="mode-switch">
+        <button class="btn small" data-hands="2">普通（最大4）</button>
+        <button class="btn small ghost" data-hands="3">最大6</button>
+      </div>
+
+      <div class="arena ys-arena">
+        <div class="hand-view">
+          <span id="y-hands-c" class="hands">👍👍</span>
+          <small>CPU（残り<b id="y-left-c">2</b>本）</small>
+          <em id="y-thumbs-c" class="thumbs-badge"></em>
+        </div>
+        <div class="hand-view">
+          <span id="y-hands-p" class="hands">👍👍</span>
+          <small>あなた（残り<b id="y-left-p">2</b>本）</small>
+          <em id="y-thumbs-p" class="thumbs-badge"></em>
+        </div>
+      </div>
+
+      <p id="y-turn" class="turn-label"></p>
+      <p id="y-message" class="message"></p>
+
+      <div id="y-controls" class="choices wrap"></div>
+
+      <div id="y-end" class="end-buttons hidden">
+        <button id="y-again" class="btn">もう一度</button>
+        <button class="btn ghost" data-goto="menu">メニューへ</button>
+      </div>
+
+      <details class="rules">
+        <summary>ルール</summary>
+        <ul>
+          <li>お互い親指を持ってスタート（普通は2本ずつで合計最大4、最大6モードは3本ずつ）。毎ラウンド、親指を何本立てるかをこっそり決める。</li>
+          <li>宣言する側が「みんなの立てた親指の合計」を宣言する。宣言する側は毎ラウンド交代。</li>
+          <li>宣言が当たったら、宣言した人が親指を1本下ろす（下ろした分は次から立てられない）。外れたら何も起きない。</li>
+          <li>先に全部の親指を下ろした方が勝ち！</li>
+        </ul>
+      </details>
+
+      <ol id="y-log" class="log"></ol>
+    </section>
+
+    <!-- ccレモン（溜め・攻撃・防御の手遊び） -->
+    <section id="screen-lemon" class="screen">
+      <header class="game-header">
+        <button class="btn small ghost" data-goto="menu">← メニュー</button>
+        <h2>ccレモン</h2>
+      </header>
+
+      <!-- ゲーム開始前の設定 -->
+      <div id="l-setup">
+        <p class="setup-lead">基本の技は 🍋レモン・🛡️バリア・🔦ビーム の3つ。<br>全員、最初にレモンを3個ためてスタート！</p>
+        <p class="setup-title">ゲームを始める前に、追加する技を選んでね</p>
+        <div id="l-options" class="options"></div>
+        <div class="end-buttons">
+          <button id="l-start" class="btn big">スタート</button>
+        </div>
+      </div>
+
+      <!-- ゲーム画面 -->
+      <div id="l-game" class="hidden">
+        <div class="arena ys-arena">
+          <div class="hand-view">
+            <span id="l-hand-c">❔</span>
+            <small>CPU</small>
+            <em id="l-energy-c" class="thumbs-badge"></em>
+          </div>
+          <div class="hand-view">
+            <span id="l-hand-p">❔</span>
+            <small>あなた</small>
+            <em id="l-energy-p" class="thumbs-badge"></em>
+          </div>
+        </div>
+
+        <p id="l-turn" class="turn-label"></p>
+        <p id="l-message" class="message"></p>
+
+        <div id="l-controls" class="choices wrap"></div>
+
+        <div id="l-end" class="end-buttons hidden">
+          <button id="l-again" class="btn">もう一度</button>
+          <button id="l-back" class="btn ghost">技を選び直す</button>
+          <button class="btn ghost" data-goto="menu">メニューへ</button>
+        </div>
+
+        <ol id="l-log" class="log"></ol>
+      </div>
+
+      <details class="rules">
+        <summary>ルール</summary>
+        <ul>
+          <li>2人で向かい合い、手を2回叩いたあとの「レモン！」で同時に技を出す。</li>
+          <li>最初にレモンを3個ためる。技ごとにレモンが増減し、足りない技は出せない。</li>
+          <li>相手の技に勝つ技を出したら、その瞬間にゲームの勝ち！ 相性にない組み合わせは何も起きず続行。</li>
+        </ul>
+        <div id="l-rule-table"></div>
+      </details>
+    </section>
+
+    <!-- 割り箸（指を足し合って相手の両手を脱落させる） -->
+    <section id="screen-waribashi" class="screen">
+      <header class="game-header">
+        <button class="btn small ghost" data-goto="menu">← メニュー</button>
+        <h2>割り箸</h2>
+      </header>
+
+      <!-- ゲーム開始前の設定 -->
+      <div id="w-setup">
+        <p class="setup-lead">両手の指を1本ずつ立ててスタート。<br>相手の両手を脱落させたら勝ち！</p>
+        <p class="setup-title">ルールを選んでね（地域によって違います）</p>
+        <div class="options">
+          <label class="opt-select">何本でなくなる？
+            <select id="w-opt-limit">
+              <option value="5">5でなくなる</option>
+              <option value="7">7でなくなる</option>
+              <option value="10">10でなくなる</option>
+            </select>
+          </label>
+          <label class="opt-select">超えたとき
+            <select id="w-opt-over">
+              <option value="out">以上でアウト</option>
+              <option value="roll">ちょうどでアウト（超えたら引く）</option>
+            </select>
+          </label>
+          <label class="opt-select">分け合い
+            <select id="w-opt-split">
+              <option value="on">あり（自分の指を左右で分け直せる）</option>
+              <option value="off">なし</option>
+            </select>
+          </label>
+          <label class="opt-select">先攻
+            <select id="w-opt-first">
+              <option value="p">あなた</option>
+              <option value="c">CPU</option>
+            </select>
+          </label>
+        </div>
+        <div class="end-buttons">
+          <button id="w-start" class="btn big">スタート</button>
+        </div>
+      </div>
+
+      <!-- ゲーム画面 -->
+      <div id="w-game" class="hidden">
+        <div class="arena ys-arena w-arena">
+          <div>
+            <small class="w-name">CPU</small>
+            <div id="w-hands-c" class="w-hands"></div>
+          </div>
+          <div>
+            <div id="w-hands-p" class="w-hands"></div>
+            <small class="w-name">あなた</small>
+          </div>
+        </div>
+
+        <p id="w-message" class="message"></p>
+
+        <div id="w-actions" class="end-buttons">
+          <button id="w-split-btn" class="btn ghost">🤲 分け合う</button>
+        </div>
+        <div id="w-split-options" class="choices wrap hidden"></div>
+
+        <div id="w-end" class="end-buttons hidden">
+          <button id="w-again" class="btn">もう一度</button>
+          <button id="w-back" class="btn ghost">ルールを選び直す</button>
+          <button class="btn ghost" data-goto="menu">メニューへ</button>
+        </div>
+
+        <ol id="w-log" class="log"></ol>
+      </div>
+
+      <details class="rules">
+        <summary>ルール</summary>
+        <ul>
+          <li>お互い両手の人差し指を1本ずつ立ててスタート。交互に自分の番を進める。</li>
+          <li><b>攻撃：</b>自分の生きている手で、相手の生きている手をタッチ。タッチされた手に、タッチした手の指の本数が足される（自分の手は変わらない）。</li>
+          <li><b>分け合い：</b>攻撃のかわりに、自分の両手の指を左右で分け直せる。0本の手を復活させることもできる。ただし左右を入れ替えるだけ・そのままは反則。</li>
+          <li><b>アウト：</b>指が「なくなる本数」（5・7・10から選ぶ）以上になった手は脱落。「ちょうどでアウト」方式では、ちょうどその本数のときだけ脱落し、超えた分はその本数を引いた数になる（例：5でなくなる設定で 3＋4＝7 → 2本）。</li>
+          <li>両手とも脱落した方の負け！</li>
+        </ul>
+      </details>
+    </section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/janken.js"></script>
+  <script src="js/yubisuma.js"></script>
+  <script src="js/lemon.js"></script>
+  <script src="js/waribashi.js"></script>
+</body>
+</html>
