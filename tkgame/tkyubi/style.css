@@ -62,6 +62,12 @@ h2 { margin: 0; font-size: 20px; }
   box-shadow: none;
 }
 
+/* メニューへ戻るボタン（ヘッダーの「← メニュー」と終了時の「メニューへ」） */
+.btn[data-goto="menu"] {
+  font-size: 20px; padding: 16px 26px; border-radius: 18px;
+  background: var(--card); border: 2px solid var(--main); color: var(--main-dark); box-shadow: none;
+}
+
 .game-header {
   display: flex;
   align-items: center;
@@ -152,6 +158,10 @@ h2 { margin: 0; font-size: 20px; }
 /* ccレモン: 開始前の技選択・ルール表 */
 .setup-lead { text-align: center; color: var(--sub); line-height: 1.6; margin: 8px 0 16px; }
 .setup-title { text-align: center; font-weight: 700; margin: 0 0 12px; }
+.opt-bulk { margin: 0 0 12px; }
+.opt-bulk .btn { flex: 1; font-size: 18px; padding: 16px 12px; }
+.opt-bulk .btn.ghost { border-color: var(--main); color: var(--main-dark); }
+#l-select-all { border-width: 7px; }
 .options { display: flex; flex-direction: column; gap: 8px; }
 .opt {
   display: flex;

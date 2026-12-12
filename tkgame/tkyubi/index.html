@@ -126,8 +126,12 @@
 
       <!-- ゲーム開始前の設定 -->
       <div id="l-setup">
-        <p class="setup-lead">基本の技は 🍋レモン・🛡️バリア・🔦ビーム の3つ。<br>全員、最初にレモンを3個ためてスタート！</p>
+        <p class="setup-lead">基本の技は 🍋レモン・🛡️バリア・🔦ビーム の3つ。<br>全員、レモン0個からスタート。最初の3ターンでレモンを3個ためよう！</p>
         <p class="setup-title">ゲームを始める前に、追加する技を選んでね</p>
+        <div class="end-buttons opt-bulk">
+          <button id="l-select-all" class="btn ghost">✅ 全て選択</button>
+          <button id="l-select-reset" class="btn ghost">↺ リセット</button>
+        </div>
         <div id="l-options" class="options"></div>
         <div class="end-buttons">
           <button id="l-start" class="btn big">スタート</button>
@@ -167,7 +171,7 @@
         <summary>ルール</summary>
         <ul>
           <li>2人で向かい合い、手を2回叩いたあとの「レモン！」で同時に技を出す。</li>
-          <li>最初にレモンを3個ためる。技ごとにレモンが増減し、足りない技は出せない。</li>
+          <li>最初の3ターンはレモンだけを出して3個ためる。そのあとは技ごとにレモンが増減し、足りない技は出せない。</li>
           <li>相手の技に勝つ技を出したら、その瞬間にゲームの勝ち！ 相性にない組み合わせは何も起きず続行。</li>
         </ul>
         <div id="l-rule-table"></div>

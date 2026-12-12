@@ -1,6 +1,6 @@
 // ccレモン（1対1のCPU対戦）
 //
-// 「シー、シー、レモン！」の「レモン」で同時に技を出す。全員、最初にレモンを3個ためる。
+// 「シー、シー、レモン！」の「レモン」で同時に技を出す。全員、レモン0個からスタートし、最初の3ターンはレモンをためる（ためターン）。
 // 基本の技は レモン / バリア / ビーム。ゲーム開始前に、ミラー・大バリア＆大ビーム・大ミラー・
 // 斬撃・大斬撃・メロン を追加するか決める。
 //
@@ -12,7 +12,8 @@
 // ミラーの「3ターンに1回」は「使ったあと、次に出せるのは3ターン後」（クールダウン）と解釈している。
 
 (() => {
-  const START_ENERGY = 3;
+  const START_ENERGY = 0;
+  const OPENING_TURNS = 3; // 最初の3ターンはレモンしか出せない（3個ためるまで）
 
   // delta: 出したときのレモン増減 / cooldown: 次に出せるまでのターン数 / beats: 勝つ相手
   const ACTIONS = {
@@ -21,7 +22,7 @@
     beam:       { emoji: "🔦", name: "ビーム",     delta: -1, beats: ["charge", "melon"] },
     mirror:     { emoji: "🪞", name: "ミラー",     delta: -1, cooldown: 3, beats: ["beam"] },
     bigBarrier: { emoji: "🏰", name: "大バリア",   delta: -3, beats: [] },
-    bigBeam:    { emoji: "💥", name: "大ビーム",   delta: -3, beats: ["charge", "melon", "barrier", "mirror"] },
+    bigBeam:    { emoji: "💥", name: "大ビーム",   delta: -3, beats: ["charge", "melon", "barrier", "mirror", "beam"] },
     bigMirror:  { emoji: "🔮", name: "大ミラー",   delta: -3, cooldown: 4, beats: ["beam", "bigBeam"] },
     slash:      { emoji: "⚔️", name: "斬撃",   delta: -2, beats: ["charge", "melon"] },
     bigSlash:   { emoji: "🗡️", name: "大斬撃", delta: -4, beats: ["charge", "melon"] },
@@ -67,7 +68,13 @@
   let gameId = 0;
 
   function newSide() {
-    return { energy: START_ENERGY, last: {}, melonRights: 0 };
+    // クールダウンのある技は、ゲーム開始（ターン1）から数え始める。
+    // ＝ 大ミラー（4ターンに1回）は、ためターン後の4ターン目でもまだ出せず、5ターン目から。
+    const last = {};
+    Object.keys(ACTIONS).forEach((a) => {
+      if (ACTIONS[a].cooldown) last[a] = 1;
+    });
+    return { energy: START_ENERGY, last, melonRights: 0 };
   }
 
   function beats(a, b) {
@@ -85,6 +92,7 @@
   function blockReason(side, a) {
     const s = state[side];
     const info = ACTIONS[a];
+    if (round <= OPENING_TURNS && a !== "charge") return "ためターン";
     if (info.needsMirror && s.melonRights <= 0) return "ミラーの後に";
     if (info.cooldown && s.last[a] !== undefined) {
       const wait = s.last[a] + info.cooldown - round;
@@ -221,7 +229,7 @@
     $("l-controls").classList.remove("hidden");
     renderEnergy();
     renderControls();
-    setMessage($("l-message"), "技を選んでね（レモンは3個からスタート）");
+    setMessage($("l-message"), "まずはレモンを3個ためよう（最初の3ターンはレモンだけ）");
   }
 
   async function play(pAction) {
@@ -264,7 +272,7 @@
 
     round++;
     renderEnergy();
-    setMessage($("l-message"), "勝負つかず！もう一回");
+    setMessage($("l-message"), "");
     renderControls();
     busy = false;
   }
@@ -287,6 +295,14 @@
     $("l-log").appendChild(li);
   }
 
+  $("l-select-all").addEventListener("click", () => {
+    MODULES.forEach((m) => selectModule(m.id));
+    renderOptions();
+  });
+  $("l-select-reset").addEventListener("click", () => {
+    selected.clear();
+    renderOptions();
+  });
   $("l-start").addEventListener("click", startGame);
   $("l-again").addEventListener("click", reset);
   $("l-back").addEventListener("click", showSetup);
