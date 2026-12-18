@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>鬼ごっこ</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← もどる</a>
+    <h1>👹 鬼ごっこ</h1>
+  </header>
+
+  <div class="hud">
+    <div class="timer"><span id="timer">1:00</span></div>
+    <div id="roster" class="roster"></div>
+  </div>
+  <p id="role" class="role"></p>
+
+  <div class="stage">
+    <canvas id="game" width="960" height="560"></canvas>
+
+    <!-- はじまる前・おわったあとの表示 -->
+    <div id="overlay" class="overlay">
+      <h2 id="ov-title">鬼ごっこ</h2>
+      <p id="ov-body"></p>
+      <div class="modes rules">
+        <span class="mode-label">ルール</span>
+        <button class="rule" data-rule="swap">ふつう</button>
+        <button class="rule" data-rule="grow">増え鬼</button>
+        <button class="rule" data-rule="ice">氷鬼</button>
+        <button class="rule" data-rule="banana">バナナ鬼</button>
+        <button class="rule" data-rule="kei">ケイドロ</button>
+        <button class="rule" data-rule="super">超ケイドロ</button>
+        <button class="rule" data-rule="betray">裏切り鬼</button>
+        <button class="rule" data-rule="wolf">人狼鬼</button>
+        <button class="rule" data-rule="sunice">太陽氷鬼</button>
+        <button class="rule" data-rule="elem">火草水鬼</button>
+      </div>
+      <div class="modes">
+        <span class="mode-label">人数</span>
+        <button class="pcount" data-n="2">2人</button>
+        <button class="pcount" data-n="3">3人</button>
+        <button class="pcount" data-n="4">4人</button>
+        <button class="pcount" data-n="5">5人</button>
+        <button class="pcount" data-n="6">6人</button>
+        <span id="touch-label" class="mode-label">タッチ</span>
+        <button class="touchn" data-n="1">1回</button>
+        <button class="touchn" data-n="2">2回</button>
+      </div>
+      <div class="pair">
+      <div id="oni-row" class="modes">
+        <span class="mode-label">鬼の数</span>
+        <button class="onicount" data-n="1">1体</button>
+        <button class="onicount" data-n="2">2体</button>
+      </div>
+      <div id="firsts" class="modes"></div>
+      </div>
+      <div id="modes" class="modes">
+        <span class="mode-label">時間</span>
+        <button class="mode" data-sec="60">1分</button>
+        <button class="mode" data-sec="90">1分30秒</button>
+        <button class="mode" data-sec="120">2分</button>
+        <span class="mode-label">安全地帯</span>
+        <button class="zonen" data-z="0">なし</button>
+        <button class="zonen" data-z="1">あり</button>
+      </div>
+      <div class="modes">
+        <span class="mode-label">💊足の速さ薬</span>
+        <button class="potionn" data-k="speed" data-v="0">なし</button>
+        <button class="potionn" data-k="speed" data-v="1">あり</button>
+        <span class="mode-label">❤️ライフ回復薬</span>
+        <button class="potionn" data-k="heal" data-v="0">なし</button>
+        <button class="potionn" data-k="heal" data-v="1">あり</button>
+      </div>
+      <button id="ov-btn" class="btn">スタート（Enter）</button>
+    </div>
+    <div id="count" class="count hidden"></div>
+  </div>
+
+  <!-- スマホ用: 画面の下のスティック（タッチできる画面だけに出る） -->
+  <div id="pad" class="pad">
+    <div id="stick" class="stick"><div id="knob" class="knob"></div></div>
+    <button id="transform-btn" class="btn transform hidden">🎭 変身</button>
+  </div>
+
+  <p class="help">
+    <b>操作：</b>スマホは、画面の下のスティックで動かす（裏切り者・人狼は「変身」ボタンで鬼になる）。キーボードは、矢印キー（← ↑ ↓ →）で動く。（V=左・B=上・N=右・スペース=下 でも動かせる）（はじまる前は、← →で時間、↑ ↓で人数、1・2キーで最初の鬼（あなた・CPU）、Oキーで鬼の数（1体・2体）、Tキーでタッチ回数（1回・2回）、Gキーで安全地帯（なし・あり）、Pキーで足の速さ薬・Eキーでライフ回復薬（なし・あり）、Z・X・C・L・K・U・R・J・I・Hでルール（ふつう・増え鬼・氷鬼・バナナ鬼・ケイドロ・超ケイドロ・裏切り鬼・人狼鬼・太陽氷鬼・火草水鬼）を変えられる）<br>
+    ふつう（タッチされた人が次の鬼）・増え鬼・氷鬼・バナナ鬼（1回タッチで皮がむけて、2回目で復活）・ケイドロ（真ん中の檻に入れる）・超ケイドロ（一般人＜殺人鬼＜警察の4人戦）・裏切り鬼（4〜6人。逃げる側にランダムで裏切り者が1人。Enterキーで鬼に変身して、鬼は合計2人。つかまった人は動けないが、裏切り者はつかまっていても変身できる）・人狼鬼（裏切り鬼の最初の鬼なし版。4〜6人。全員逃げる側で、ランダムに人狼が1人。Enterキーで鬼に変身して、鬼は合計1人）・太陽氷鬼（4人で太陽1・火2・鬼1。こおった人は、太陽のタッチ1回か、火のタッチ2回で溶ける）・火草水鬼（🔥→🌿→💧→🔥の三すくみ。3人か6人。強い属性にタッチされるとやられる。属性ごとに順位を発表）から選べる。タッチ回数を「2回」にすると、1回目のタッチは「あと1回」になるだけで、2回タッチされて初めて捕まる（どのルールでも使える）。安全地帯を「あり」にすると、画面の左右の円の中に5秒までいられて、その間はタッチされない（外にいると回復する。鬼は入れない）。薬は2種類それぞれ「あり」にできて、30秒に1回、ランダムな場所に落ちる（CPUも取りにいく）。💊足の速さ薬は、拾った人が10秒だけ足が速くなる（誰でも拾える）。❤️ライフ回復薬は、タッチ回数が「2回」のときだけ落ちて、1回タッチされている人が拾うと「あと1回」が元に戻る。時間切れのとき鬼（警察）だった人の負け。
+  </p>
+
+  <script src="main.js"></script>
+</body>
+</html>
