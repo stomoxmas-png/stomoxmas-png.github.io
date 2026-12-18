@@ -7,6 +7,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
+body { overflow-x: hidden; } /* 画面の横幅からはみ出して、左右がきれないように */
 body {
   min-height: 100vh;
   display: flex;
@@ -70,9 +71,9 @@ canvas {
 .btn:hover, .btn:focus-visible { background: rgba(255, 79, 216, 0.4); outline: none; }
 .modes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 2px 0; }
 .pair { display: flex; gap: 8px 28px; flex-wrap: wrap; justify-content: center; } /* 鬼の数と最初の鬼を横にならべる */
-.rules { display: grid; grid-template-columns: auto repeat(5, 112px); justify-content: center; } /* ルールは5×2 */
+.rules { display: grid; grid-template-columns: auto repeat(5, minmax(0, 112px)); justify-content: center; max-width: 100%; } /* ルールは5×2 */
 .rules .mode-label { grid-row: 1 / span 2; }
-.rules .rule { padding: 6px 4px; }
+.rules .rule { padding: 6px 4px; white-space: nowrap; }
 .mode-label { color: #b9c2e8; font-size: 14px; align-self: center; min-width: 2.5em; }
 .mode, .pcount, .onicount, .touchn, .zonen, .potionn, .first, .rule {
   appearance: none; border: 2px solid rgba(56, 232, 255, 0.4); border-radius: 12px;
@@ -103,3 +104,16 @@ body.touch .pad { display: flex; }
   pointer-events: none;
 }
 .transform { padding: 18px 26px; }
+
+/* スマホ・タブレット（幅900px以下）: 設定画面を、画面いっぱいに広げる（ゲーム画面の中だとせまくて切れるので） */
+@media (max-width: 900px) {
+  .overlay { position: fixed; inset: 0; z-index: 20; border-radius: 0; background: rgba(11, 16, 38, 0.96); padding: 14px 10px 24px; }
+  .overlay p { font-size: 14px; line-height: 1.6; }
+  .mode, .pcount, .onicount, .touchn, .zonen, .potionn, .first { font-size: 14px; padding: 7px 12px; }
+  .modes { gap: 6px; }
+  .rules { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 560px; gap: 6px 4px; }
+  .rules .mode-label { grid-column: 1 / -1; grid-row: auto; }
+  .rules .rule { font-size: clamp(11px, 2.6vw, 15px); padding: 8px 0; }
+  .top h1 { font-size: 22px; }
+  .help { padding: 0 4px; }
+}
