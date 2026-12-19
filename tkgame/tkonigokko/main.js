@@ -16,7 +16,12 @@
 // タッチ回数は、ルールとは別に 1回 / 2回 から選ぶ（2回: 1回目のタッチは「あと1回」になるだけで、2回タッチされて初めて捕まる）。
 // 操作は矢印キー（WASDも可。v=左 b=上 n=右 スペース=下 でも動かせる）。スマホは、画面の左下（設定で右下にもできる）のスティック。タッチできる画面で、プレイ中だけ出る。
 (() => {
-  const W = 960, H = 560, CELL = 40;
+  // スマホ（タッチできて、画面が小さい端末）では、横長のマップ（155:70に近い）にする。?wide=1 で、PCでも試せる（?wide=0 で、いつもの大きさ）
+  const wideParam = new URLSearchParams(location.search).get("wide");
+  const isPhone = Math.min(screen.width, screen.height) <= 600 && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+  const WIDE = wideParam === "1" || (wideParam !== "0" && isPhone);
+  const W = WIDE ? 1280 : 960, H = 560, CELL = 40;
+  const OX = (W - 960) / 2; // 真ん中にあるもの（檻・真ん中の障害物）を右へずらす量
   const COLS = W / CELL, ROWS = H / CELL;
 
   // ---- 調整できる数字 ----
@@ -49,17 +54,28 @@
   };
 
   // 障害物（40pxのマス単位 [列, 行, 幅, 高さ]）。画面の中心（480, 280）に対して、左右も上下も対称にしてある
-  const OBSTACLES = [
+  const OBSTACLES = (WIDE ? [
+    // 横長（32列）: 左右の4すみの障害物を外へ、真ん中の障害物をマップの真ん中へ。間かくを広げてある
+    [5, 3, 3, 1], [5, 3, 1, 3],
+    [24, 3, 3, 1], [26, 3, 1, 3],
+    [5, 8, 1, 3], [5, 10, 3, 1],
+    [26, 8, 1, 3], [24, 10, 3, 1],
+    [14, 5, 4, 1], [14, 8, 4, 1],
+    [15, 6, 2, 2],
+  ] : [
     [4, 3, 3, 1], [4, 3, 1, 3],
     [17, 3, 3, 1], [19, 3, 1, 3],
     [4, 8, 1, 3], [4, 10, 3, 1],
     [19, 8, 1, 3], [17, 10, 3, 1],
     [10, 5, 4, 1], [10, 8, 4, 1],
     [11, 6, 2, 2],
-  ].map(([c, r, w, h]) => ({ x: c * CELL, y: r * CELL, w: w * CELL, h: h * CELL }));
+  ]).map(([c, r, w, h]) => ({ x: c * CELL, y: r * CELL, w: w * CELL, h: h * CELL }));
 
   const $ = (id) => document.getElementById(id);
   const canvas = $("game");
+  canvas.width = W;
+  canvas.height = H;
+  document.body.classList.toggle("wide", WIDE);
   const ctx = canvas.getContext("2d");
 
   // ---- 当たり判定 ----
@@ -118,7 +134,8 @@
 
   // ---- ケイドロの檻（画面の真ん中。障害物の中央の2×2マスと同じ場所） ----
   // ---- 安全地帯（「あり」のとき、画面の左右に1つずつ。中にいると zoneSec 秒までタッチされない） ----
-  const ZONES = [{ x: 310, y: 280, r: 46 }, { x: W - 310, y: 280, r: 46 }];
+  const ZX = WIDE ? 440 : 310; // 左の障害物と、真ん中の障害物の、まんなか
+  const ZONES = [{ x: ZX, y: 280, r: 46 }, { x: W - ZX, y: 280, r: 46 }];
   const inZone = (p) => ZONES.some((z) => Math.hypot(p.x - z.x, p.y - z.y) < z.r);
   // 安全地帯に守られている（タッチされない）か
   function shielded(p) { return zoneOn && p.zoneT > 0 && inZone(p); }
@@ -143,17 +160,17 @@
     });
   }
 
-  const CAGE = { x: 11 * CELL, y: 6 * CELL, w: 2 * CELL, h: 2 * CELL };
+  const CAGE = { x: 11 * CELL + OX, y: 6 * CELL, w: 2 * CELL, h: 2 * CELL };
   // 檻の中に入れられた人の場所（入れた順）
-  const JAIL_SLOTS = [[462, 262], [498, 262], [462, 298], [498, 298], [480, 280]]; // 5人目は真ん中（6人のとき、泥棒は最大5人）
+  const JAIL_SLOTS = [[462, 262], [498, 262], [462, 298], [498, 298], [480, 280]].map(([x, y]) => [x + OX, y]); // 5人目は真ん中（6人のとき、泥棒は最大5人）
   // 檻から出た人が立つ場所（檻の左右の入口の少し外）
-  const JAIL_EXITS = [[396, 262], [564, 262], [396, 298], [564, 298], [364, 280]];
+  const JAIL_EXITS = [[396, 262], [564, 262], [396, 298], [564, 298], [364, 280]].map(([x, y]) => [x + OX, y]);
   // 逃げている人が檻にタッチしにいくときの目印（左右の入口。CPUの経路に使う）
-  const JAIL_DOORS = [[424, 280], [536, 280]];
+  const JAIL_DOORS = [[424, 280], [536, 280]].map(([x, y]) => [x + OX, y]);
 
   // ---- ゲームの状態 ----
   // 人数ぶんのキャラ。1人目があなた、あとはCPU。スタート位置は障害物のないところ。
-  const SPAWNS = [[120, 280], [W - 120, 280], [480, 100], [480, 460], [80, 80], [W - 80, 480]];
+  const SPAWNS = [[120, 280], [W - 120, 280], [W / 2, 100], [W / 2, 460], [80, 80], [W - 80, 480]];
   const COLORS = ["#38e8ff", "#ff4fd8", "#ffd84a", "#ff9a3c", "#b388ff", "#8ef06a"];
   const RULES = {
     swap: { label: "ふつう", text: "鬼にタッチされた人が、次の鬼！\n時間切れのとき、鬼だった人の負け。" },

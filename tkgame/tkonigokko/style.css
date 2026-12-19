@@ -125,3 +125,14 @@ body.touch .stickrow { display: flex; }
   .top h1 { font-size: 22px; }
   .help { padding: 0 4px; }
 }
+
+/* 横長マップ（スマホ）: ゲーム画面を、画面の高さにぴったり合わせて大きく出す。プレイ中は、上のタイトルと説明をかくす */
+body.wide { padding: 6px 8px 8px; }
+body.wide .stage { max-width: calc((100vh - 100px) * 1280 / 560); max-width: calc((100dvh - 100px) * 1280 / 560); }
+body.wide.playing .top, body.wide.playing .help { display: none; }
+body.wide.playing .stage { max-width: calc((100vh - 76px) * 1280 / 560); max-width: calc((100dvh - 76px) * 1280 / 560); }
+body.wide.playing .hud { margin-top: 2px; gap: 8px; }
+body.wide.playing .timer { font-size: 20px; min-width: 64px; padding: 0 10px; }
+body.wide.playing .chip { padding: 1px 8px; font-size: 13px; }
+body.wide.playing .role { margin-top: 2px; min-height: 0; font-size: 14px; }
+body.wide.playing .stage { margin-top: 2px; }
