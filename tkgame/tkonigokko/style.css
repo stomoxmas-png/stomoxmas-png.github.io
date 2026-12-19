@@ -75,14 +75,14 @@ canvas {
 .rules .mode-label { grid-row: 1 / span 2; }
 .rules .rule { padding: 6px 4px; white-space: nowrap; }
 .mode-label { color: #b9c2e8; font-size: 14px; align-self: center; min-width: 2.5em; }
-.mode, .pcount, .onicount, .touchn, .zonen, .potionn, .first, .rule {
+.mode, .pcount, .onicount, .touchn, .zonen, .potionn, .sidebtn, .first, .rule {
   appearance: none; border: 2px solid rgba(56, 232, 255, 0.4); border-radius: 12px;
   background: rgba(255, 255, 255, 0.06); color: #d4dbff;
   font: inherit; font-size: 16px; font-weight: 700; padding: 6px 14px; cursor: pointer;
 }
 .rule { padding: 6px 10px; } /* ルールが8つ並ぶので、少しせまく */
-.mode:hover, .pcount:hover, .onicount:hover, .touchn:hover, .zonen:hover, .potionn:hover, .first:hover, .rule:hover { border-color: var(--cyan); }
-.mode.on, .pcount.on, .onicount.on, .touchn.on, .zonen.on, .potionn.on, .first.on, .rule.on { background: var(--cyan); border-color: var(--cyan); color: #0b1026; }
+.mode:hover, .pcount:hover, .onicount:hover, .touchn:hover, .zonen:hover, .potionn:hover, .sidebtn:hover, .first:hover, .rule:hover { border-color: var(--cyan); }
+.mode.on, .pcount.on, .onicount.on, .touchn.on, .zonen.on, .potionn.on, .sidebtn.on, .first.on, .rule.on { background: var(--cyan); border-color: var(--cyan); color: #0b1026; }
 .count {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 120px; font-weight: 800; color: #fff; pointer-events: none;
@@ -91,25 +91,33 @@ canvas {
 .help { max-width: 960px; margin: 14px 0 0; color: #b9c2e8; font-size: 14px; line-height: 1.8; text-align: center; }
 
 /* スマホ用スティック（タッチできる画面だけに出す。body に touch クラスが付く） */
-.pad { display: none; width: 100%; max-width: 960px; justify-content: space-between; align-items: center; padding: 12px 20px 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-body.touch .pad { display: flex; }
+.pad { /* ゲーム画面の左下の角（右下にも切りかえられる）。プレイ中だけ出す */
+  display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  justify-content: space-between; align-items: flex-end; padding: 0 8px 8px;
+  pointer-events: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.pad.right { flex-direction: row-reverse; }
+body.touch.playing .pad { display: flex; }
+.pad .stick, .pad .transform { pointer-events: auto; }
+.stickrow { display: none; }
+body.touch .stickrow { display: flex; }
 .stick {
-  position: relative; width: 150px; height: 150px; border-radius: 50%;
-  background: rgba(56, 232, 255, 0.08); border: 2px solid rgba(56, 232, 255, 0.4);
+  position: relative; width: clamp(88px, 24%, 150px); aspect-ratio: 1; border-radius: 50%; /* ゲーム画面の大きさに合わせて小さくなる */
+  background: rgba(11, 16, 38, 0.35); border: 2px solid rgba(56, 232, 255, 0.45);
   touch-action: none; /* スティックを動かしても、画面がスクロールしない */
 }
 .knob {
-  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  position: absolute; left: 29%; top: 29%; width: 42%; height: 42%;
   border-radius: 50%; background: rgba(56, 232, 255, 0.55); border: 2px solid var(--cyan);
   pointer-events: none;
 }
-.transform { padding: 18px 26px; }
+.transform { padding: 12px 18px; font-size: 16px; }
 
 /* スマホ・タブレット（幅900px以下）: 設定画面を、画面いっぱいに広げる（ゲーム画面の中だとせまくて切れるので） */
 @media (max-width: 900px) {
   .overlay { position: fixed; inset: 0; z-index: 20; border-radius: 0; background: rgba(11, 16, 38, 0.96); padding: 14px 10px 24px; }
   .overlay p { font-size: 14px; line-height: 1.6; }
-  .mode, .pcount, .onicount, .touchn, .zonen, .potionn, .first { font-size: 14px; padding: 7px 12px; }
+  .mode, .pcount, .onicount, .touchn, .zonen, .potionn, .sidebtn, .first { font-size: 14px; padding: 7px 12px; }
   .modes { gap: 6px; }
   .rules { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 560px; gap: 6px 4px; }
   .rules .mode-label { grid-column: 1 / -1; grid-row: auto; }

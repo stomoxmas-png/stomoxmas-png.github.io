@@ -14,7 +14,7 @@
 // 薬は、ルールとは別に、2種類それぞれ なし / あり から選ぶ（あり: 30秒に1回、ランダムな場所に落ちる）。
 //   足が速くなる薬: 拾うと10秒だけ足が1.5倍速くなる。ライフ回復薬: タッチ2回のときだけ落ちる。1回タッチされた人だけが拾えて、ライフが1回復する。
 // タッチ回数は、ルールとは別に 1回 / 2回 から選ぶ（2回: 1回目のタッチは「あと1回」になるだけで、2回タッチされて初めて捕まる）。
-// 操作は矢印キー（WASDも可。v=左 b=上 n=右 スペース=下 でも動かせる）。スマホは、画面の下のスティック（タッチできる画面だけに出る）。
+// 操作は矢印キー（WASDも可。v=左 b=上 n=右 スペース=下 でも動かせる）。スマホは、画面の左下（設定で右下にもできる）のスティック。タッチできる画面で、プレイ中だけ出る。
 (() => {
   const W = 960, H = 560, CELL = 40;
   const COLS = W / CELL, ROWS = H / CELL;
@@ -340,7 +340,7 @@
   if ("ontouchstart" in window || navigator.maxTouchPoints > 0) document.body.classList.add("touch");
   function moveStick(e) {
     const r = stickEl.getBoundingClientRect();
-    const R = r.width / 2, lim = R - 32; // つまみが動ける範囲
+    const R = r.width / 2, lim = R - knobEl.offsetWidth / 2; // つまみが動ける範囲
     const vx = e.clientX - (r.left + R), vy = e.clientY - (r.top + R);
     const len = Math.hypot(vx, vy);
     const k = len > lim ? lim / len : 1;
@@ -420,6 +420,17 @@
     });
   }
   potionBtns.forEach((b) => b.addEventListener("click", () => setPotion(b.dataset.k, b.dataset.v === "1")));
+  // スマホのスティックの場所（左下 / 右下。えらんだ側をブラウザに覚えておく）
+  let stickSide = "left";
+  try { if (localStorage.getItem("onigokko-stick-side") === "right") stickSide = "right"; } catch (e) { /* 覚えられなくても動く */ }
+  const sideBtns = all(".sidebtn");
+  function setStickSide(s) {
+    stickSide = s;
+    try { localStorage.setItem("onigokko-stick-side", s); } catch (e) { /* 覚えられなくても動く */ }
+    $("pad").classList.toggle("right", s === "right");
+    sideBtns.forEach((b) => b.classList.toggle("on", b.dataset.side === s));
+  }
+  sideBtns.forEach((b) => b.addEventListener("click", () => setStickSide(b.dataset.side)));
   function setMode(sec) {
     modeSec = sec;
     modeBtns.forEach((b) => b.classList.toggle("on", Number(b.dataset.sec) === sec));
@@ -1332,6 +1343,7 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    document.body.classList.toggle("playing", state === "play" || state === "count"); // スティックは、プレイ中だけ出す
     update(dt);
     draw();
     requestAnimationFrame(frame);
@@ -1342,6 +1354,7 @@
   setCount(modeCount);
   setMode(modeSec);
   setTouch(touchNeed);
+  setStickSide(stickSide);
   setZone(zoneOn);
   setPotion("speed", speedPotionOn);
   setPotion("heal", healPotionOn);
