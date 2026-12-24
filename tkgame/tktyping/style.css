@@ -122,6 +122,28 @@ button {
 .stage-card .stage-name { text-shadow: 0 0 14px var(--c); }
 .stage-card .stage-no { color: var(--c); }
 
+/* 別枠のチュートリアル。ステージ選択には横長のボタンを1つ置き、押すと4ステージの選択画面（view-tutorial）が開く。
+   ボタンは中央に幅640pxで置く（左下の「もどる」ボタンと重ならないように） */
+.stage-card.tutorial-open {
+  --c: #ffd23f;
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  width: 640px;
+  height: 92px;
+  flex-direction: row;
+  gap: 28px;
+}
+.stage-card.tutorial-open:active { transform: translateX(-50%) scale(.97); }
+.stage-card.tutorial-open .stage-no { font-size: 20px; letter-spacing: 3px; }
+.stage-card.tutorial-open .stage-name { font-size: 36px; }
+/* チュートリアルの選択画面: カード4つ */
+.stage-list.four { gap: 28px; }
+.stage-card.tutorial { --c: #ffd23f; width: 270px; height: 320px; gap: 18px; }
+.stage-card.tutorial .stage-name { font-size: 26px; letter-spacing: 2px; }
+.stage-card.tutorial .stage-note { font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, .8); letter-spacing: 1px; }
+
 /* ===== タイピングの練習 ===== */
 .practice-intro {
   position: absolute;
@@ -545,6 +567,27 @@ button {
   animation: countpop .5s ease-out;
 }
 .countdown[hidden] { display: none; }
+
+/* チュートリアルの説明（戦闘の盤面の上のほうに出す） */
+.stage-hint {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 10px 32px;
+  border: 2px solid #ffd23f;
+  border-radius: 999px;
+  background: rgba(8, 14, 40, .85);
+  box-shadow: 0 0 18px rgba(255, 210, 63, .45);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stage-hint[hidden] { display: none; }
 @keyframes countpop { from { transform: scale(1.5); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 
 /* ===== 対戦: 敵（AI）のパネルと自分のパネルが左右に並ぶ ===== */

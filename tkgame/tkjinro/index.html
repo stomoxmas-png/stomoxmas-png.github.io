@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>人狼ゲーム</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← もどる</a>
+    <h1>🐺 人狼ゲーム</h1>
+    <span id="phase" class="phase"></span>
+  </header>
+
+  <section id="setup" class="setup">
+    <p>あなたとCPU11人の、12人で遊びます。<br>村人5・人狼3・占い師1・霊能者1・狩人1・狂人1</p>
+    <p class="cap">あなたの役職</p>
+    <div id="roles" class="choices"></div>
+    <button id="start" class="btn">ゲームスタート</button>
+  </section>
+
+  <main id="table" class="table hidden">
+    <div id="me" class="me"></div>
+    <ul id="players" class="players"></ul>
+    <div id="map" class="map">
+      <div id="world" class="world">
+        <span class="plaza">⛲ 広場</span>
+        <span id="walker" class="walker">🚶</span>
+      </div>
+      <div class="hud">
+        <b id="hud-today"></b>
+        <span id="hud-time"></span>
+      </div>
+      <div class="hud hud-right"><b id="hud-week"></b></div>
+      <div id="minimap" class="minimap" title="おすと、そこへ歩きます"><span id="mini-me" class="mini-me"></span></div>
+    </div>
+    <div class="columns">
+      <div id="log" class="log" aria-live="polite"></div>
+      <div id="actions" class="actions"></div>
+    </div>
+  </main>
+
+  <div id="mission" class="modal hidden">
+    <div class="sheet" role="dialog" aria-labelledby="mission-title">
+      <h2 id="mission-title"></h2>
+      <p id="mission-time" class="mission-time"></p>
+      <div id="mission-body"></div>
+      <button id="mission-close" class="chip back-chip">とじる</button>
+    </div>
+  </div>
+
+  <p class="help">
+    <b>流れ：</b>昼に話し合い → 投票でひとりを追放 → 夜に占い・護衛・襲撃、をくりかえします。最初の夜は、襲撃はありません。<br>
+    <b>勝ち：</b>人狼を全員追放すれば村人側の勝ち。生きている人狼の数が、ほかの人数以上になれば人狼側の勝ち。<br>
+    <b>ミッション：</b>村は矢印キー（WASD）で歩き回れます。地面や右下の地図をおしても歩きます。建物に着くと挑戦できます。<br>
+    <b>1日は5分：</b>時間が来ると投票です。ミッションは毎日5つ。村人側のあなたが7日目までに合計30個クリアすると、村人側の勝ちです。<br>
+    投票が同数のときは、くじ引きで決めます。自分が追放・襲撃されても、陣営が勝てば勝ちです。
+  </p>
+
+  <script src="logic.js"></script>
+  <script src="missions.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

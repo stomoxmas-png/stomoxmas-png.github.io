@@ -170,7 +170,36 @@ const PRACTICE = {
 // enemies: そのステージで出てくる敵の数 / aiSpeed: 敵（AI）が打つ速さ（1秒に何キー。打ち切ると敵が1体出る）
 // 戦闘で打つお題の長さ（読みのひらがなの数）[最小, 最大]。どのステージも同じ。単語（斧使い・剣士・盾持ち・弓使い・敵）は2〜5文字、文章（大剣士）は6〜9文字
 const BATTLE_LEN = { word: [2, 5], sentence: [6, 9] };
+// 別枠: チュートリアル（ステージ選択の下に別カードで出る）。
+//   allyTypes = 出せる味方、enemyOrder = 出てくる敵の順番（くり返し）、winPoints = 勝ったときのポイント（無ければ WIN_POINTS）、hint = 戦闘画面に出す説明
+//   値は仮。敵の数・速さ・ポイントはここを変えるだけで直せる。
+const TUTORIAL = {
+  group: 'tutorial', no: 1, name: 'チュートリアル', enemies: 4, aiSpeed: 0.8,
+  allyTypes: ['swordsman'], enemyOrder: ['swordsman'], winPoints: 0,
+  hint: 'タイピングするとキャラが出るよ',
+};
+// チュートリアル STAGE 2: 味方も敵も、剣士と盾持ちが出る。敵は 剣士→盾持ち の順にくり返し出てくる（値は仮）
+const TUTORIAL2 = {
+  group: 'tutorial', no: 2, name: 'チュートリアル２', enemies: 6, aiSpeed: 1.0,
+  allyTypes: ['swordsman', 'shield'], enemyOrder: ['swordsman', 'shield'], winPoints: 0,
+};
+// チュートリアル STAGE 3: 味方も敵も、剣士・盾持ち・弓使いが出る。敵は 剣士→盾持ち→弓使い の順にくり返し出てくる（値は仮）
+const TUTORIAL3 = {
+  group: 'tutorial', no: 3, name: 'チュートリアル３', enemies: 8, aiSpeed: 1.2,
+  allyTypes: ['swordsman', 'shield', 'bow'], enemyOrder: ['swordsman', 'shield', 'bow'], winPoints: 0,
+};
+// チュートリアル STAGE 4: 味方も敵も、剣士・盾持ち・弓使い・大剣士が出る。大剣士はまだ解放していなくても出せる。
+// 敵は 剣士→盾持ち→弓使い→大剣士 の順にくり返し出てくる（大剣士の敵は文章を打つ）（値は仮）
+const TUTORIAL4 = {
+  group: 'tutorial', no: 4, name: 'チュートリアル４', enemies: 8, aiSpeed: 1.4,
+  allyTypes: ['swordsman', 'shield', 'bow', 'great'], enemyOrder: ['swordsman', 'shield', 'bow', 'great'], winPoints: 0,
+};
+// group: 'tutorial' のステージは、ステージ選択の「チュートリアル」ボタンから開く専用の画面（view-tutorial）に並ぶ。戦闘が終わったら、その画面にもどる
 const STAGES = {
+  tutorial: TUTORIAL,
+  tutorial2: TUTORIAL2,
+  tutorial3: TUTORIAL3,
+  tutorial4: TUTORIAL4,
   easy:   { no: 1, name: 'かんたん',   enemies: 6,  aiSpeed: 1.6 },
   normal: { no: 2, name: 'ふつう',     enemies: 12, aiSpeed: 2.4 },
   hard:   { no: 3, name: 'むずかしい', enemies: 20, aiSpeed: 3.2 },
@@ -361,8 +390,8 @@ function greatSvg(c) {
 }
 
 // ===== キャラのSVG（画像は使わずコードで描く） =====
-function charSvg(type) {
-  const c = CHARS[type].color;
+function charSvg(type, color) {
+  const c = color || CHARS[type].color; // color を渡すと、その色で描く（敵の剣士用）
   if (type === 'great') return greatSvg(c);
   const body = `
     <circle cx="60" cy="34" r="16" fill="#0b1026" stroke="${c}" stroke-width="5"/>
@@ -418,6 +447,12 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF' && !e.repeat && !$('view-battle').classList.contains('active') && !$('view-practice').classList.contains('active')) {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => {});
+    return;
+  }
+  // チュートリアルのステージ選び: Esc でステージ選択へ
+  if (e.code === 'Escape' && $('view-tutorial').classList.contains('active')) {
+    e.preventDefault();
+    show('stages');
     return;
   }
   // 強化画面・練習のモードえらび: Esc でホームへ

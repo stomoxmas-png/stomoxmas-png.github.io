@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>ラストワン</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>ラストワン</h1>
+  </header>
+
+  <section id="setup">
+    <h2>あそび方</h2>
+    <div id="modes" class="row"></div>
+    <h2>人数（あなた＋CPU）</h2>
+    <div id="counts" class="row"></div>
+    <h2>ルール</h2>
+    <label><input type="checkbox" id="swap7"> 7交換（7を出したら、好きな人と手札をとりかえる）</label>
+    <label><input type="checkbox" id="rotate0"> 0回し（0を出したら、全員の手札を順番の向きにまわす）</label>
+    <ul id="rules99" hidden>
+      <li>順番に1枚出して、場の合計を足していく。出したら手札が4枚になるまで引く</li>
+      <li>99をこえるカードは出せない。出せるカードがない人は脱落し、最後に残った人の勝ち</li>
+      <li>+10・−10 は合計を10ふやす・へらす。「99」は合計を99にする</li>
+      <li>休み・逆回りは合計が変わらない</li>
+      <li>同じ数字のカードは、まとめて一度に出せる</li>
+    </ul>
+    <ul id="rulesFlip" hidden>
+      <li><b>カードに表と裏がある</b>。「フリップ」を出すと、手札も山札も全部裏返る</li>
+      <li>表は +2 と +4（ワイルド）。裏は色が変わり、+5・全員休み・色引きが出る</li>
+      <li>ほかは「ふつう」と同じ</li>
+    </ul>
+    <ul id="rulesFriend" hidden>
+      <li><b>2人1組のペア戦</b>（4・6・8・10人）。向かいの席の人が相方</li>
+      <li>相方の手札が見える</li>
+      <li>手札がなくなったら、相方の手札の半分（端数は切り捨て）をもらう。相方が1枚以下なら、ペアの勝ち</li>
+      <li><b>フレンドプレイ</b>: 相方から、ペアの2人だけで交互に3回出す。出せなければそこで終了。この間のカードは効果が出ない</li>
+      <li><b>フレンド+4</b>: 相手のペアを1組えらび、2人が2枚ずつ引く</li>
+    </ul>
+    <ul id="rulesSuper" hidden>
+      <li><b>拡散+2</b>: 自分以外の全員が2枚引く（手番は飛ばさない）</li>
+      <li><b>−2</b>: 自分の手札から2枚えらんで捨てる</li>
+      <li><b>色引き</b>: 色を指定する。次の人は、その色が出るまで引いて、1回休み</li>
+      <li>下の「指さし」「道づれ」「つみあげ」も出る</li>
+    </ul>
+    <ul id="rulesParty" hidden>
+      <li><b>指さし</b>: 全員がだれか1人を指さして、指された数だけ引く（5枚まで）。道づれはここで終わる</li>
+      <li><b>道づれ</b>: 2人をえらぶ。片方が引くと、もう片方も同じ枚数を引く</li>
+      <li><b>つみあげ</b>: 山札から表にした色を順番に積む（ワイルドも可）。出せない人が全部引き取る</li>
+      <li>ほかは「ふつう」と同じ</li>
+    </ul>
+    <ul id="rules">
+      <li>色か数字が同じカードを出して、手札を先になくした人の勝ち</li>
+      <li>同じ数字のカードは、まとめて一度に出せる（最後に重ねた色が場の色になる）</li>
+      <li>出せないときは山札から1枚引く。引いたカードが出せれば、そのまま出せる</li>
+      <li>+4 は、場の色のカードを持っていないときだけ出せる</li>
+      <li>出したあと残り1枚になるときは、先に「ラストワン！」を押す。忘れると2枚引く</li>
+      <li>+2 や +4 の重ねがけはできない</li>
+    </ul>
+    <button id="start" class="big">スタート</button>
+  </section>
+
+  <section id="game" hidden>
+    <div id="others" class="row"></div>
+    <div id="table">
+      <button id="deck" class="card back">山札</button>
+      <div id="pile"></div>
+      <div id="info"></div>
+    </div>
+    <p id="message" aria-live="polite"></p>
+    <div class="row">
+      <button id="call">ラストワン！</button>
+      <button id="pass" hidden>出さずに次へ</button>
+      <button id="quit">やめる</button>
+    </div>
+    <div id="partner" class="row" hidden></div>
+    <div id="hand" class="row"></div>
+  </section>
+
+  <div id="modal" hidden>
+    <div class="box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body" class="row"></div>
+    </div>
+  </div>
+
+  <script src="logic.js"></script>
+  <script src="logic99.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

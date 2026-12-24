@@ -135,7 +135,40 @@
           <span class="stage-name">むずかしい</span>
         </button>
       </div>
+      <!-- 別枠: チュートリアル。押すと、4つのステージを選ぶ画面（view-tutorial）が開く -->
+      <button class="stage-card tutorial-open" data-nav="tutorial">
+        <span class="stage-no">はじめての人はここから</span>
+        <span class="stage-name">チュートリアル</span>
+      </button>
       <button class="back" data-nav="home">もどる</button>
+    </section>
+
+    <!-- チュートリアルのステージ選択（STAGE 1 = 剣士だけ、2 = ＋盾持ち、3 = ＋弓使い、4 = ＋大剣士） -->
+    <section class="view" id="view-tutorial">
+      <h2 class="view-title">チュートリアル</h2>
+      <div class="stage-list four">
+        <button class="stage-card tutorial" data-stage="tutorial">
+          <span class="stage-no">STAGE 1</span>
+          <span class="stage-name">チュートリアル</span>
+          <span class="stage-note">剣士だけ</span>
+        </button>
+        <button class="stage-card tutorial" data-stage="tutorial2">
+          <span class="stage-no">STAGE 2</span>
+          <span class="stage-name">チュートリアル２</span>
+          <span class="stage-note">剣士・盾持ち</span>
+        </button>
+        <button class="stage-card tutorial" data-stage="tutorial3">
+          <span class="stage-no">STAGE 3</span>
+          <span class="stage-name">チュートリアル３</span>
+          <span class="stage-note">剣士・盾持ち・弓使い</span>
+        </button>
+        <button class="stage-card tutorial" data-stage="tutorial4">
+          <span class="stage-no">STAGE 4</span>
+          <span class="stage-name">チュートリアル４</span>
+          <span class="stage-note">＋大剣士</span>
+        </button>
+      </div>
+      <button class="back" data-nav="stages">もどる</button>
     </section>
 
     <!-- 戦闘画面 -->
@@ -156,6 +189,7 @@
       <div class="battle-field" id="battle-field">
         <div class="ground"></div>
         <div id="units"></div>
+        <div class="stage-hint" id="stage-hint" hidden></div>
         <div class="countdown" id="battle-count" hidden></div>
         <div class="battle-result" id="battle-result" hidden>
           <p class="result-text" id="result-text"></p>
@@ -187,7 +221,7 @@
       </div>
       <div class="summon-bar" id="summon-bar"></div>
       <p class="summon-hint">ローマ字で打つとキャラが出る　<kbd>1</kbd>〜<kbd>5</kbd>・<kbd>←</kbd><kbd>→</kbd>でキャラを選ぶ</p>
-      <button class="back" data-nav="stages">やめる</button>
+      <button class="back" id="battle-quit">やめる</button>
     </section>
 
   </div>

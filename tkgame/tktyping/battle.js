@@ -35,10 +35,17 @@ const ENEMY_TYPES = {
   far:  { range: 3, hp: 150, atk: 15, interval: 1.2, speed: 42, color: '#b57bff' },
   // 大剣士の敵: こちらが大剣士を解放したときだけ出てくる。ステータスは味方の大剣士（レベル1）と同じ。体が大きく、絵も同じ（鎧と大きな剣）
   great: { range: 1, hp: 600, atk: 30, interval: 1.2, speed: BATTLE.playerSpeed, size: 1.4, body: 70, color: '#ff5a3d' },
+  // 剣士の敵（チュートリアルで出る）: 味方の剣士（レベル1）と同じ数字・同じ絵（色だけ敵の色）。射程1・2＝2段階まで届く
+  swordsman: { range: 2, hp: 150, atk: 15, interval: 1.2, speed: 42, color: '#ff8a3d' },
+  // 盾持ちの敵（チュートリアル STAGE 2 で出る）: 味方の盾持ち（レベル1）と同じ数字・同じ絵（色だけ敵の色）。射程1
+  shield: { range: 1, hp: 500, atk: 5, interval: 1.0, speed: 42, color: '#ffcf40' },
+  // 弓使いの敵（チュートリアル STAGE 3 で出る）: 味方の弓使い（レベル1）と同じ数字・同じ絵（色だけ敵の色）。射程3（遠い敵 far と同じ数字）
+  bow: { range: 3, hp: 150, atk: 15, interval: 1.2, speed: 42, color: '#b57bff' },
 };
 
 // 敵の出る順番。こちらが大剣士を解放していると、4体に1体、大剣士の敵が出てくる
 function enemyOrder() {
+  if (B && B.st.enemyOrder) return B.st.enemyOrder; // ステージで敵の順番が決まっているとき（チュートリアル）
   return isUnlocked('great') ? [...BATTLE.spawnOrder, 'great'] : BATTLE.spawnOrder;
 }
 
@@ -50,6 +57,7 @@ let B = null; // 戦闘の状態（戦闘中だけ入っている）
 function enemySvg(type) {
   const c = ENEMY_TYPES[type].color;
   if (type === 'great') return greatSvg(c); // 味方の大剣士と同じ絵（main.js）
+  if (type === 'swordsman' || type === 'shield' || type === 'bow') return charSvg(type, c); // 味方の剣士・盾持ち・弓使いと同じ絵を、敵の色で
   let art;
   if (type === 'near') {
     art = `
@@ -139,8 +147,8 @@ function startBattle(stageKey) {
     aiWait: BATTLE.aiStartDelay,    // 次に打ち始めるまでの秒数
     aiKeyTimer: 0,                  // 次のキーを打つまでの秒数
     allies: [], allyId: 0,
-    types: Object.keys(CHARS).filter((t) => isUnlocked(t)), // 出せるキャラ（進化で解放したものを含む）
-    sel: 'sword', // いま打っているお題のキャラ（枠がついているボタン）
+    types: st.allyTypes || Object.keys(CHARS).filter((t) => isUnlocked(t)), // 出せるキャラ（進化で解放したものを含む。チュートリアルは剣士だけ）
+    sel: st.allyTypes ? st.allyTypes[0] : 'sword', // いま打っているお題のキャラ（枠がついているボタン）
     typing: null, // { type, item, typer }
     base: { x: BATTLE.baseX, hp: BATTLE.baseHp, maxHp: BATTLE.baseHp },
     castle: { x: BATTLE.castleX, hp: BATTLE.castleHp, maxHp: BATTLE.castleHp },
@@ -148,6 +156,8 @@ function startBattle(stageKey) {
   bq('units').innerHTML = '';
   bq('battle-result').hidden = true;
   bq('battle-stage').textContent = `STAGE ${st.no}　${st.name}`;
+  bq('stage-hint').hidden = !st.hint; // チュートリアルの説明
+  bq('stage-hint').textContent = st.hint || '';
   bq('hud-player-name').textContent = '自分の城';
   bq('hud-player').style.setProperty('--c', CASTLE_COLOR);
   B.base.el = makeUnit('base', baseSvg(), '#ff5a5a', 60);
@@ -177,8 +187,13 @@ function endBattle(result) {
   // 勝つとポイントがもらえる（負けたらポイントなし）
   let sub = '';
   if (result === 'win') {
-    const r = awardPoints(WIN_POINTS);
-    sub = `+${r.gained}pt`;
+    const pts = B.st.winPoints ?? WIN_POINTS; // ステージごとに変えられる（チュートリアルは0）
+    if (pts > 0) {
+      const r = awardPoints(pts);
+      sub = `+${r.gained}pt`;
+    } else {
+      sub = 'ポイントはもらえません（練習用）';
+    }
   }
   bq('result-sub').textContent = sub;
   bq('battle-result').hidden = false;
@@ -588,7 +603,7 @@ document.addEventListener('keydown', (e) => {
     if (B) moveSel(e.code === 'ArrowRight' ? 1 : -1);
   } else if (e.code === 'Escape') {
     e.preventDefault();
-    show('stages');
+    leaveBattle();
   } else if (e.code === 'Enter' && B && B.over) {
     e.preventDefault();
     if (!e.repeat) startBattle(B.key);
@@ -601,4 +616,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 bq('result-retry').addEventListener('click', () => { if (B) startBattle(B.key); });
-bq('result-stages').addEventListener('click', () => show('stages'));
+// 戦闘をやめて、ステージを選ぶ画面にもどる（チュートリアルのステージは、チュートリアルの選択画面へ）
+function leaveBattle() {
+  show(B && B.st.group === 'tutorial' ? 'tutorial' : 'stages'); // show() で B が消えるので、先に決める
+}
+bq('result-stages').addEventListener('click', leaveBattle);
+bq('battle-quit').addEventListener('click', leaveBattle);

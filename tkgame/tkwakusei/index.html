@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>惑星ゲーム</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="setup">
+  <canvas id="sky" class="sky"></canvas>
+  <header class="top">
+    <a class="back" href="../index.html">← もどる</a>
+    <h1>🪐 惑星ゲーム</h1>
+  </header>
+
+
+  <div class="layout">
+    <!-- はじめは、箱のかわりに、えらぶボタンが画面いっぱいにならぶ。スタートすると、箱が出る -->
+    <section id="opts" class="opts setup">
+      <p id="intro" class="intro">同じ星を2つくっつけると、次の星に進化する。いちばん大きい星を目指そう！<br>遊びかたを選んで、右の「スタート」をおそう。</p>
+      <div class="shapes"><span class="cap">星の大きさ</span><div id="sizes" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">場所</span><div id="envs" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">チャレンジ（時間）</span><div id="times" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">点数</span><div id="scoremodes" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">落とす数</span><div id="dbls" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">進化の順番</span><div id="orders" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">進化のむき</span><div id="dirs" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">星の見た目</span><div id="looks" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">箱のかたち</span><div id="shapes" class="shape-btns"></div></div>
+      <div class="shapes"><span class="cap">星の種類</span><div id="kinds" class="shape-btns"></div></div>
+    </section>
+    <div class="hud">
+      <div class="box"><span class="cap" id="score-cap">スコア</span><b id="score">0</b></div>
+      <div class="box" id="timebox" style="display:none"><span class="cap">のこり</span><b id="timer">0:00</b></div>
+      <div class="box next"><span class="cap">つぎ</span><canvas id="next" width="64" height="64"></canvas></div>
+    </div>
+    <div class="stage">
+      <canvas id="game" width="400" height="640"></canvas>
+      <div id="overlay" class="overlay">
+        <h2 id="ov-title">惑星ゲーム</h2>
+        <p id="ov-body">同じ星を2つくっつけると、次の星に進化する。<br>いちばん大きい星を目指そう！</p>
+        <button id="ov-btn" class="btn">スタート（Enter）</button>
+        <button id="ov-back" class="btn sub">せっていにもどる</button>
+      </div>
+    </div>
+
+    <!-- 右がわ: 上から、ベスト・スタート・進化の輪 -->
+    <aside class="side">
+      <div class="box best"><span class="cap" id="best-cap">ベスト</span><b id="best">0</b></div>
+      <button id="start-btn" class="btn startbtn">スタート（Enter）</button>
+      <h2>進化の輪</h2>
+      <canvas id="wheel" width="340" height="340"></canvas>
+    </aside>
+  </div>
+
+  <p class="help">
+    <b>操作：</b>マウス（スマホは指）で左右に動かして、はなす（クリック）と落とす。キーボードは ← → で動かして、スペースで落とす。<br>
+    星の上の線をこえたまま止まると、ゲームオーバー。進化の順番は「進化の輪」のとおり（つくった星は明るくなる）。<br>
+    水中モードは、いちばん上が空気の層。星は重いほど深く沈み、軽いほど上にとどまる（深くにいる軽い星は、速く浮かぶ）。<br>
+    地球モードは、どの星も見た目が地球。大きさだけで見分ける。<br>
+    逆進化は、同じ星をくっつけると、ひとつ小さい星になる（落ちてくるのは大きい星。いちばん小さい星どうしで、消えてボーナス）。箱は、よこに2倍・たてに1.5倍に広くなり、星は0.6倍に小さくなる。<br>
+    バラバラ進化は、小さい星から 1・2・3… と番号をつけて（10種は月=1、11種からは冥王星=1・月=2）、次の順に進化する（大きさの順ではない）。<br>
+    10種：1→2→9→5→7→3→8→4→6→10 ／ 11種：1→2→9→5→7→11→3→8→4→6→10 ／ 12種：1→2→9→5→7→11→3→8→12→4→6→10<br>
+    13種：1→2→13→9→5→7→11→3→8→12→4→6→10 ／ 14種：1→2→13→9→5→7→11→3→8→12→4→6→10→14<br>
+    15種：1→2→13→9→5→7→11→3→8→12→4→6→10→15→14<br>
+    チャレンジは、1分・100秒・2分のあいだに、どれだけ点をとれるか。時間がきたら、そこで終わり。<br>
+    小スコアは、1000 から始まって、点が入るぶん、へっていく。0 になったらクリア（クリアタイムも記録）。<br>
+    2個落としは、同時に2つの星を、よこにならべて落とす（星の組みあわせは、1個のときの2乗）。
+  </p>
+
+  <script src="main.js"></script>
+</body>
+</html>
