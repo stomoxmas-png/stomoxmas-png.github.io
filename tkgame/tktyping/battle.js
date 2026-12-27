@@ -166,6 +166,7 @@ function startBattle(stageKey) {
   newTopic();
   renderEnemyTyping();
   renderCountdown();
+  window.TKSound?.play('count');
   render();
   B.raf = requestAnimationFrame(tick);
 }
@@ -184,6 +185,7 @@ function endBattle(result) {
   const t = bq('result-text');
   t.textContent = result === 'win' ? '勝ち！' : '負け…';
   t.className = `result-text ${result}`;
+  window.TKSound?.play(result === 'win' ? 'win' : 'lose');
   // 勝つとポイントがもらえる（負けたらポイントなし）
   let sub = '';
   if (result === 'win') {
@@ -244,12 +246,14 @@ function typeKey(k) {
   if (!B || B.over || !B.typing || B.count > 0) return; // 3・2・1 のあいだは、まだ打てない
   const r = B.typing.typer.key(k);
   if (r === 'miss') {
+    window.TKSound?.play('miss');
     flashMiss();
   } else if (r === 'done') {
     summon(B.typing.type);
     newTopic();
     return;
   }
+  if (r !== 'miss') window.TKSound?.play('type');
   renderTyping();
 }
 
@@ -267,6 +271,7 @@ function summon(type) {
   };
   a.el = makeUnit('player', charSvg(type), ch.color, 45 * (ch.size || 1), ch.size || 1);
   B.allies.push(a);
+  window.TKSound?.play('spawn');
   return true;
 }
 
@@ -458,6 +463,7 @@ function spawnEnemy() {
   e.el = makeUnit('enemy', enemySvg(key), t.color, 45 * (t.size || 1), t.size || 1);
   B.enemies.push(e);
   B.spawned++;
+  window.TKSound?.play('spawn', 0.6);
 }
 
 // 3・2・1 のカウント（数字を大きく出し、0 になったら「スタート！」を少し出す）
@@ -477,8 +483,10 @@ function renderCountdown() {
 function update(dt) {
   // --- 始まる前の 3・2・1。数え終わるまで、敵も味方も動かず、打ってもまだ出ない ---
   if (B.count > 0) {
+    const shown = Math.ceil(B.count);
     B.count -= dt;
-    if (B.count <= 0) { B.count = 0; B.goTimer = BATTLE.goShow; }
+    if (B.count <= 0) { B.count = 0; B.goTimer = BATTLE.goShow; window.TKSound?.play('call'); }
+    else if (Math.ceil(B.count) !== shown) window.TKSound?.play('count');
     renderCountdown();
     return;
   }
@@ -511,6 +519,7 @@ function update(dt) {
         fxLine(a.x, target.x, a.ch.color);
         if (target === B.base) hurtBase(a.atk);
         else hurtEnemy(target, a.atk);
+        window.TKSound?.play(target === B.base ? 'boom' : a.ch.range[0] > 1 ? 'shoot' : 'hit');
       }
     } else {
       // 攻撃できない敵が体にぶつかる距離にいる間は先に進めない（味方どうしは邪魔にならない）
@@ -542,6 +551,7 @@ function update(dt) {
         fxLine(e.x, target.x, e.t.color);
         if (target === B.castle) hurtCastle(e.atk);
         else hurtAlly(target, e.atk);
+        window.TKSound?.play(target === B.castle ? 'boom' : e.t.range > 1 ? 'shoot' : 'hit');
       }
     } else {
       const blocked = alive.some((a) => a.x > e.x && a.x - e.x < Math.max(bodyOf(a), bodyOf(e)))

@@ -215,6 +215,7 @@
     // 演出: CPUの手をシャッフル表示してから公開
     $("j-hand-p").textContent = HANDS[pHand].emoji;
     setMessage($("j-message"), "じゃんけん……");
+    window.TKSound?.play('count');
     const hk = keys();
     for (let i = 0; i < 6; i++) {
       $("j-hand-c").textContent = HANDS[hk[i % hk.length]].emoji;
@@ -240,6 +241,8 @@
     }
     $("j-score-p").textContent = score.p;
     $("j-score-c").textContent = score.c;
+    const over = score.p >= winScore() || score.c >= winScore();
+    window.TKSound?.play(over ? (score.p >= winScore() ? "win" : "lose") : result === 0 ? "even" : result === 1 ? "ok" : "miss");
 
     if (score.p >= winScore() || score.c >= winScore()) {
       const won = score.p >= winScore();

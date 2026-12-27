@@ -246,6 +246,7 @@
     state = "play";
     $("opts").classList.add("locked");
     showView();
+    window.TKSound?.play('call');
     $("overlay").classList.add("hidden");
     $("ov-btn").blur();
   }
@@ -255,6 +256,7 @@
     showView();
     const newBest = score > best;
     if (newBest) { best = score; localStorage.setItem(bestKey(), String(best)); showBest(); }
+    window.TKSound?.play(cleared || (timeUp && newBest) ? "win" : "lose");
     let clearMsg = "";
     if (cleared) { // 小スコアモードのクリア: タイムをきろく
       const tk = bestKey() + "-time", old = Number(localStorage.getItem(tk) || 0);
@@ -272,6 +274,7 @@
   function drop() {
     if (state !== "play" || cooldown > 0) return;
     piece().forEach((p) => balls.push({ x: p.x, y: dropY(p.r), vx: 0, vy: 0, r: p.r, lv: p.lv, age: 0, pop: 0, dead: false }));
+    window.TKSound?.play('drop');
     curLv = nextLv; curLv2 = nextLv2; [nextLv, nextLv2] = rndPair();
     drawNext();
     cooldown = 0.55;
@@ -444,6 +447,7 @@
     const x = (a.x * ma + b.x * mb) / tot, y = (a.y * ma + b.y * mb) / tot;
     if (a.lv === (reverse ? 0 : PLANETS.length - 1)) { // いちばん大きい星どうし（逆進化は、いちばん小さい星どうし）: 消えて、ボーナス
       addScore(FINAL_BONUS);
+      window.TKSound?.play('fever');
       rings.push({ x, y, r: a.r, t: 0.6, big: true });
       pops.push({ x, y, t: 1.2, text: `${smallMode ? "−" : "+"}${FINAL_BONUS}` });
       return;
@@ -452,6 +456,7 @@
     const nb = { x, y, vx: (a.vx * ma + b.vx * mb) / tot, vy: (a.vy * ma + b.vy * mb) / tot, r: PLANETS[lv].r, lv, age: 0, pop: 0.25, dead: false };
     balls.push(nb);
     addScore(pointsFor(lv));
+    window.TKSound?.play("merge", 0.6 + lv * 0.1); // 星が大きいほど高い音
     if (!reached[lv]) { reached[lv] = true; drawWheel(); }
     rings.push({ x, y, r: nb.r, t: 0.4, big: false });
     pops.push({ x, y: y - nb.r * 0.5, t: 0.8, text: `${smallMode ? "−" : "+"}${pointsFor(lv)}` });
@@ -475,6 +480,7 @@
       if (b.pop > 0) b.pop -= dt;
       if (!S.spill && (b.sup || waterOn) && b.age > 1.2 && b.y - b.r < LINE_Y && Math.hypot(b.vx, b.vy) < (waterOn ? 45 : 150)) over = true; // ささえられて、線の上に出ている星（空中を落ちているだけの星は、数えない）
     });
+    if (over && overT === 0) window.TKSound?.play("alert"); // 線をこえはじめたときに1回
     overT = over ? overT + dt : Math.max(0, overT - dt * 0.5); // 水中で星がゆれても、すぐには、もどらない
     if (smallMode && score >= SMALL_START) gameOver(false, false, true); // のこりが 0: クリア
     else if (timeLimit && timeLeft <= 0) gameOver(false, true); // 時間切れ

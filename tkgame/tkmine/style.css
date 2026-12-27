@@ -1,0 +1,33 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026; color: #fff; font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; }
+#view { display: block; touch-action: none; }
+p { margin: 0; }
+button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#cross { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 22px; pointer-events: none; text-shadow: 0 0 3px #000; }
+#bar-box { position: fixed; left: 50%; top: calc(50% + 20px); width: 120px; height: 8px; margin-left: -60px; background: rgba(0, 0, 0, .4); pointer-events: none; }
+#bar { width: 0; height: 100%; background: #ffe066; }
+#target { position: fixed; left: 0; right: 0; top: calc(50% + 34px); text-align: center; font-size: 13px; pointer-events: none; text-shadow: 0 0 4px #000; }
+#hud { position: fixed; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 14px; text-shadow: 0 0 4px #000; }
+#hud a { color: #fff; font-size: 13px; }
+#money { font-size: 22px; font-weight: 700; }
+#message { position: fixed; left: 0; right: 0; top: 12%; text-align: center; font-weight: 700; color: #ffe066; pointer-events: none; text-shadow: 0 0 4px #000; }
+#help { position: fixed; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 12px; pointer-events: none; text-shadow: 0 0 4px #000; }
+#pad, #acts { position: fixed; display: none; }
+#pad { left: 10px; bottom: 50px; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 4px; }
+#pad button { opacity: .7; }
+#up { grid-column: 2; }
+#left { grid-column: 1; grid-row: 2; }
+#down { grid-column: 2; grid-row: 2; }
+#right { grid-column: 3; grid-row: 2; }
+#acts { right: 10px; bottom: 50px; flex-direction: column; gap: 8px; }
+#acts button { width: 90px; height: 64px; opacity: .75; }
+@media (pointer: coarse) {
+  #pad { display: grid; }
+  #acts { display: flex; }
+  #help { display: none; }
+}
+#shop { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .6); }
+#shop .box { display: flex; flex-direction: column; gap: 8px; width: 320px; max-height: 100%; overflow: auto; padding: 16px; border-radius: 14px; background: #1a1446; border: 2px solid #38e8ff; text-align: center; }
+#shop h2, #shop pre { margin: 0; font-family: inherit; }
+#notice { position: fixed; left: 16px; right: 16px; top: 40%; text-align: center; }

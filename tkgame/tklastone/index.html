@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
-<title>ラストワン</title>
+<title>トランプ＆ラストカード</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="style.css">
@@ -12,23 +12,62 @@
 <body>
   <header>
     <a href="../index.html">← TKゲーム</a>
-    <h1>ラストワン</h1>
+    <h1>トランプ＆ラストカード</h1>
   </header>
 
   <section id="setup">
+    <nav class="row"><a class="tab on" href="index.html">ラストカード</a><a class="tab" href="trump.html">トランプ</a></nav>
     <h2>あそび方</h2>
     <div id="modes" class="row"></div>
     <h2>人数（あなた＋CPU）</h2>
     <div id="counts" class="row"></div>
     <h2>ルール</h2>
+    <div id="options">
     <label><input type="checkbox" id="swap7"> 7交換（7を出したら、好きな人と手札をとりかえる）</label>
     <label><input type="checkbox" id="rotate0"> 0回し（0を出したら、全員の手札を順番の向きにまわす）</label>
+    </div>
     <ul id="rules99" hidden>
       <li>順番に1枚出して、場の合計を足していく。出したら手札が4枚になるまで引く</li>
       <li>99をこえるカードは出せない。出せるカードがない人は脱落し、最後に残った人の勝ち</li>
       <li>+10・−10 は合計を10ふやす・へらす。「99」は合計を99にする</li>
       <li>休み・逆回りは合計が変わらない</li>
       <li>同じ数字のカードは、まとめて一度に出せる</li>
+    </ul>
+    <ul id="rulesTwo" hidden>
+      <li><b>場に並んだカードに、数字を合わせる</b>（色は違ってもいい）。1枚で同じ数字か、2枚の足し算で合わせる</li>
+      <li>手札をえらんでから、合わせたい場のカードを押す。場のカード1枚につき1回まで。終わったら「番を終える」</li>
+      <li>色もそろえると、番の終わりに手札を1枚、場に置ける。2枚とも色がそろえば、さらにほかの全員が1枚引く</li>
+      <li>合わせない（合わせられない）ときは山札から1枚引く。それでも合わせなければ、1枚を場に置く</li>
+      <li><b>ワイルド2</b>: 何色にもなる2。<b>#</b>: その色の1〜10のどれにもなる</li>
+      <li>番の終わりに手札が2枚になるときは、先に「ラストツー！」を押す。忘れると2枚引く</li>
+      <li>上がった人に、ほかの手札の点数が入る（数字はそのまま、ワイルド2は20、#は40）。<b>200点</b>で優勝</li>
+    </ul>
+    <ul id="rulesHard" hidden>
+      <li><b>手札が25枚以上になったら脱落</b>。手札をなくすか、最後の1人になれば勝ち</li>
+      <li><b>引くカードは重ねがけできる</b>（+2・+4・逆回り+4・+6）。同じか大きい数なら色は問わない。重ねられない人が合計を引く</li>
+      <li>出せないときは、<b>出せるカードが出るまで引く</b>。出たらそれを出す</li>
+      <li>7は手札の交換、0は全員の手札回しが、かならず起きる</li>
+      <li><b>全捨て</b>: 同じ色の手札を全部捨てる。<b>全員休み</b>: もう一度自分の番</li>
+      <li><b>逆回り+4</b>: 向きを変えて、次の人に+4（2人のときは自分に+4）</li>
+      <li><b>色ルーレット</b>: 次の人が色を指定し、その色が出るまで引いて休み</li>
+      <li>出したあと残り1枚になるときは、先に「ラストワン！」を押す。忘れると2枚引く</li>
+    </ul>
+    <ul id="rulesFlex" hidden>
+      <li><b>フレックス</b>: すみに別の色があるカードは、その色としても出せる。出したあとの場の色は、カード本体の色</li>
+      <li>記号カードとワイルドは、フレックスで出すと効果が強くなる。休み→全員休み、逆回り→向きを変えて次の人は休み、+2→ほかの全員が1枚、ねらい2・+4→好きな人に引かせる、全員2→ほかの全員が2枚</li>
+      <li>フレックスを使うと<b>パワー</b>がオフになる。↻のついた数字を出すと自分のパワーが裏返る。「全員パワー反転」は全員分。全員オフになったら全員オン</li>
+      <li>フレックスを使わない+4は、次の人が「チャレンジ」できる。出した人が場の色かワイルドを持っていたら出した人が4枚、持っていなければチャレンジした人が6枚</li>
+      <li>出せないときは1枚引く（出せるカードがあっても引ける）</li>
+      <li>出したあと残り1枚になるときは、先に「ラストワン！」を押す。忘れると2枚引く</li>
+    </ul>
+    <ul id="rulesLie" hidden>
+      <li><b>カードは伏せて出し、何のカードかを宣言する</b>。宣言は場の色か数字に合うものだけ。中身は何でもいい（嘘OK）</li>
+      <li>嘘だと思ったら「嘘！」。嘘なら、出した人はカードを戻して2枚引く。本当なら、「嘘！」と言った人が2枚引く</li>
+      <li>だれも言わなければ（または本当だったら）、宣言どおりの効果が出る</li>
+      <li>最後の1枚も、嘘がばれなければ上がり</li>
+      <li>カードは1枚ずつ出す。+4 は場の色を持っていても出せる</li>
+      <li>出せないふりをして、山札から引いてもいい</li>
+      <li>出したあと残り1枚になるときは、先に「ラストワン！」を押す。忘れると2枚引く</li>
     </ul>
     <ul id="rulesFlip" hidden>
       <li><b>カードに表と裏がある</b>。「フリップ」を出すと、手札も山札も全部裏返る</li>
@@ -74,6 +113,8 @@
     </div>
     <p id="message" aria-live="polite"></p>
     <div class="row">
+      <button id="lie" hidden>嘘！</button>
+      <button id="accept" hidden>通す</button>
       <button id="call">ラストワン！</button>
       <button id="pass" hidden>出さずに次へ</button>
       <button id="quit">やめる</button>
@@ -89,8 +130,12 @@
     </div>
   </div>
 
+  <script src="../sound.js" data-bgm="cards"></script>
   <script src="logic.js"></script>
   <script src="logic99.js"></script>
+  <script src="logicHard.js"></script>
+  <script src="logicFlex.js"></script>
+  <script src="logicTwo.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

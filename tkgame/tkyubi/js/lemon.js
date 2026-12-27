@@ -58,6 +58,7 @@
   }
 
   const REVEAL_DELAY = 900;
+  const SOUND = { charge: "coin", barrier: "spawn", beam: "shoot", mirror: "merge", bigBarrier: "spawn", bigBeam: "boom", bigMirror: "merge", slash: "hit", bigSlash: "hit", melon: "levelup" };
 
   let selected = new Set(); // 選ばれた追加グループ
   let enabled = BASE.slice(); // 今回使う技
@@ -243,6 +244,7 @@
     $("l-hand-p").textContent = "🤝";
     $("l-hand-c").textContent = "🤝";
     setMessage($("l-message"), "シー、シー、レモン！");
+    window.TKSound?.play('count');
     await sleep(REVEAL_DELAY);
     if (id !== gameId) return; // 途中でやり直した場合は何もしない
 
@@ -258,6 +260,8 @@
       if (a === "melon") s.melonRights--;
     });
 
+    window.TKSound?.play(SOUND[pAction]);
+    window.TKSound?.play(SOUND[cAction]);
     const result = judge(pAction, cAction);
     appendLog(
       `T${round}: あなた=${ACTIONS[pAction].name} / CPU=${ACTIONS[cAction].name}` +
@@ -280,6 +284,7 @@
   function endGame(won) {
     ended = true;
     busy = false;
+    window.TKSound?.play(won ? "win" : "lose");
     setMessage(
       $("l-message"),
       won ? "🎉 あなたの勝利！ccレモンで乾杯！" : "😢 CPUの勝利…",

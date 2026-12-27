@@ -65,8 +65,38 @@ button.on { background: #ff4fd8; border-color: #fff; font-weight: 700; }
 .card .order { position: absolute; right: 4px; bottom: 2px; font-size: 16px; }
 #hand .card:disabled { opacity: .45; }
 #hand .card:not(:disabled):hover { transform: translateY(-6px); }
+#lie, #accept { padding: 12px 32px; font-size: 20px; }
+#lie { background: #e23b4e; border-color: #fff; font-weight: 700; }
+.card .flexmark { position: absolute; right: 0; bottom: 0; min-width: 45%; padding: 1px 2px; border-radius: 6px 0 4px 0; border: 1px solid #fff; font-size: 12px; line-height: 1.3; }
+.card .flip { position: absolute; right: 3px; top: 0; font-size: 14px; }
+#hand.lots .card .flexmark, #partner .card .flexmark { font-size: 8px; }
+#pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; }
+#pile button.card:not(:disabled) { box-shadow: 0 0 16px #38e8ff; }
 #deck.ready { box-shadow: 0 0 16px #38e8ff; }
 
 #modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .65); }
 #modal .box { max-width: 480px; max-height: 100%; overflow: auto; padding: 12px 20px 20px; border-radius: 16px; background: #1a1446; border: 2px solid #38e8ff; }
 #modal-body p { width: 100%; margin: 2px 0; }
+
+/* ラストカードとトランプの切りかえ */
+.tab { padding: 8px 20px; border: 2px solid rgba(56, 232, 255, .5); border-radius: 12px; color: #fff; text-decoration: none; }
+.tab.on { background: #ff4fd8; border-color: #fff; font-weight: 700; }
+
+/* トランプ */
+.player .line { display: block; font-size: 11px; line-height: 1.5; }
+.seat { padding: 4px 8px; border: 2px solid transparent; border-radius: 12px; }
+.seat.on { border-color: #ff4fd8; }
+#hand > .note { width: 100%; font-size: 13px; color: #ffd0f3; }
+#board .total { font-size: 26px; font-weight: 700; }
+#richOptions label { display: block; margin: 8px 0; }
+.card.tc { background: #fff; border-color: #c8cde0; font-size: 26px; }
+.card.tc.warm { color: #d0243a; }
+.card.tc.cool { color: #151a33; }
+.card.tc.joker { color: #6f42c1; }
+#board { align-items: center; min-height: 100px; }
+#board .note { width: 100%; font-size: 13px; color: #ffd0f3; }
+.suit { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; width: 100%; max-width: 560px; }
+.cell { display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 4px; background: rgba(255, 255, 255, .08); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cell.on { background: #fff; }
+.cell.warm { color: #d0243a; }
+.cell.cool { color: #151a33; }

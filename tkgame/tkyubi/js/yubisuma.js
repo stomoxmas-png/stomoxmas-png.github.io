@@ -103,6 +103,7 @@
       const guess = cpuDeclare(cThumbs);
       $("y-controls").innerHTML = "";
       setMessage($("y-message"), `CPUの宣言: 「合計${guess}本！」`);
+      window.TKSound?.play('call');
       setTimeout(() => reveal(pThumbs, cThumbs, guess), 900);
     }
   }
@@ -127,6 +128,7 @@
     setMessage($("y-message"), text, type);
     appendLog(`R${round}: ${NAME[who]}が${guess}本と宣言 → 合計${total}本 ${hit ? "当たり" : "外れ"}`);
     renderHands();
+    window.TKSound?.play(left[who] === 0 ? (who === "p" ? "win" : "lose") : !hit ? "even" : who === "p" ? "ok" : "miss");
 
     if (left[who] === 0) {
       endGame(who);

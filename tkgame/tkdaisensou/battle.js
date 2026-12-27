@@ -161,6 +161,7 @@ function endBattle(result) {
   const t = bq('result-text');
   t.textContent = result === 'win' ? '勝ち！' : '負け…';
   t.className = `result-text ${result}`;
+  window.TKSound?.play(result === 'win' ? 'win' : 'lose');
   // 勝つとポイントがもらえる（負けたらポイントなし）
   let sub = '';
   if (result === 'win') {
@@ -233,6 +234,7 @@ function summon(type) {
   a.el = makeUnit('player', charSvg(type), ch.color, 45 * (ch.size || 1), ch.size || 1);
   B.allies.push(a);
   B.summoned[type]++;
+  window.TKSound?.play('spawn');
   // 専用の待ち時間があるキャラ（大剣士）は、そのボタンだけ止まる。共通の待ち時間は動かさない
   if (ch.cooldown) B.typeCd[type] = ch.cooldown;
   else B.summonCd = BATTLE.summonCooldown;
@@ -314,6 +316,7 @@ function spawnEnemy() {
   e.el = makeUnit('enemy', enemySvg(key), t.color, 45 * (t.size || 1), t.size || 1);
   B.enemies.push(e);
   B.spawned++;
+  window.TKSound?.play('spawn', 0.6);
 }
 
 function update(dt) {
@@ -352,6 +355,7 @@ function update(dt) {
         fxLine(a.x, target.x, a.ch.color);
         if (target === B.base) hurtBase(a.atk);
         else hurtEnemy(target, a.atk);
+        window.TKSound?.play(target === B.base ? 'boom' : a.ch.range[0] > 1 ? 'shoot' : 'hit');
       }
     } else {
       // 攻撃できない敵が体にぶつかる距離にいる間は先に進めない（味方どうしは邪魔にならない）
@@ -380,6 +384,7 @@ function update(dt) {
         pulse(e.el, 'atk', 160);
         fxLine(e.x, target.x, e.t.color);
         hurtAlly(target, e.atk);
+        window.TKSound?.play(e.t.range > 1 ? 'shoot' : 'hit');
       }
     } else {
       const blocked = alive.some((a) => a.x > e.x && a.x - e.x < Math.max(bodyOf(a), bodyOf(e)))

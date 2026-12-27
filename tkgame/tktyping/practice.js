@@ -35,6 +35,7 @@ function startPractice(key) {
   newPracticeTopic();
   renderPractice();
   renderPracticeCount();
+  window.TKSound?.play('count');
   P.raf = requestAnimationFrame(practiceTick);
 }
 
@@ -78,8 +79,10 @@ function renderPracticeCount() {
 function advancePractice(dt) {
   // 始まる前の 3・2・1。数え終わるまで、制限時間は進まない
   if (P.count > 0) {
+    const shown = Math.ceil(P.count);
     P.count -= dt;
-    if (P.count <= 0) { P.count = 0; P.goTimer = PRACTICE.goShow; }
+    if (P.count <= 0) { P.count = 0; P.goTimer = PRACTICE.goShow; window.TKSound?.play('call'); }
+    else if (Math.ceil(P.count) !== shown) window.TKSound?.play('count');
     renderPracticeCount();
     return;
   }
@@ -96,6 +99,7 @@ function finishPractice() {
   const speed = Math.round((P.keys * 60) / P.mode.time); // 1分あたりの文字数
   // スコア ＝ 打てた文字数 − ミスの数。最高記録（モードごと）を超えたら更新する
   const rec = recordBest(P.key, P.keys, P.misses);
+  window.TKSound?.play(rec.isNew ? 'win' : 'call');
   pq('result-score').innerHTML = `打った文字 <b>${P.keys}</b> − ミス <b>${P.misses}</b> ＝ スコア <b class="${rec.score < 0 ? 'neg' : ''}">${rec.score}</b>`;
   pq('result-best').textContent = rec.isNew
     ? (rec.prev ? `新記録！（それまでの最高記録 ${rec.prev.score}）` : '新記録！（はじめての記録）')
@@ -118,10 +122,12 @@ function practiceKey(k) {
   const r = P.typing.typer.key(k);
   if (r === 'miss') {
     P.misses++;
+    window.TKSound?.play('miss');
     P.points -= PRACTICE.missPenalty; // まちがえると、ポイントが減る（マイナスになることもある）
     flashPracticeMiss();
   } else {
     P.keys++;                          // 正しく打てた1文字
+    window.TKSound?.play(r === 'done' ? 'ok' : 'type');
     P.points += PRACTICE.pointPerKey;  // 1文字ごとにポイントが貯まる
     if (r === 'done') {
       P.words++;

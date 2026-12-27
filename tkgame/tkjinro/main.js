@@ -87,6 +87,8 @@
     $("phase").textContent = `${G.day}日目・昼`;
     log(`― ${G.day}日目の昼 ―`, "day");
     talked = false;
+    window.TKSound?.bgm('village');
+    window.TKSound?.play('call');
     render();
     startDay();
     if (me().alive) return discuss(2, true); // あなたが最初に話せる
@@ -115,7 +117,7 @@
       cpuTalk();
       log("時間切れです。投票にうつります。", "system");
       if (me().alive) voting();
-      else spectate("時間切れ");
+      else { window.TKSound?.play('alert'); spectate("時間切れ"); }
     };
     clearInterval(clock);
     window.Missions.newDay(G.day);
@@ -182,12 +184,14 @@
   }
 
   function voting() {
+    window.TKSound?.play('alert');
     panel("だれを追放する？（投票）", targets(all, doVote));
   }
 
   function doVote(target) {
     endDay();
     const r = G.vote(target);
+    window.TKSound?.play('boom');
     votesShown = r.votes.map((v) => `${name(v.from)}→${name(v.to)}`).join("　");
     log(`投票：${votesShown}`, "votes");
     log(`${r.tie ? "同数のため、くじ引きの結果、" : ""}${name(r.out)}が追放されました。`, "system");
@@ -197,6 +201,7 @@
   }
 
   function nightTime() {
+    window.TKSound?.bgm('night');
     $("phase").textContent = `${G.day}日目・夜`;
     log(`― ${G.day}日目の夜 ―`, "day");
     const role = me().role;
@@ -209,6 +214,7 @@
 
   function sleep(target) {
     const r = G.night(target);
+    window.TKSound?.play(r.victim < 0 ? 'ok' : 'boom');
     if (r.medium) log(`霊能結果：${name(r.medium.target)}は${r.medium.wolf ? "人狼でした。" : "人狼ではありませんでした。"}`, "system");
     if (r.divine) log(`占い結果：${name(r.divine.target)}は${r.divine.wolf ? "人狼です！" : "人狼ではありません。"}`, "system");
     log(r.victim < 0 ? "朝になりました。昨夜の犠牲者はいませんでした。" : `朝になりました。${name(r.victim)}が、無残な姿で発見されました。`, "system");
@@ -218,6 +224,8 @@
 
   function finish(winner) {
     const win = (winner === "wolf") === ROLES[me().role].wolfSide;
+    window.TKSound?.bgm('village');
+    window.TKSound?.play(win ? 'win' : 'lose');
     $("phase").textContent = "ゲーム終了";
     log(`${winner === "wolf" ? "人狼側" : "村人側"}の勝ちです！`, "result");
     render(true);

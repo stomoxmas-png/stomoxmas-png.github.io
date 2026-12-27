@@ -305,13 +305,13 @@ function renderUpgrade(flashType) {
   $('upgrade-list').querySelectorAll('[data-up]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const type = btn.dataset.up;
-      if (upgradeChar(type)) renderUpgrade(type);
+      if (upgradeChar(type)) { window.TKSound?.play('levelup'); renderUpgrade(type); }
     });
   });
   $('upgrade-list').querySelectorAll('[data-unlock]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const type = btn.dataset.unlock;
-      if (unlockChar(type)) renderUpgrade(type);
+      if (unlockChar(type)) { window.TKSound?.play('fever'); renderUpgrade(type); }
     });
   });
   const minCost = Math.min(...types.map(costFor));

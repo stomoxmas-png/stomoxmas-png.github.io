@@ -214,6 +214,8 @@
   function doMove(s, m) {
     const before = { p: hands.p.slice(), c: hands.c.slice() };
     hands = applyMove(hands, s, m);
+    const t = other(s);
+    window.TKSound?.play(m.type === "split" ? "card" : hands[t][m.to] === 0 ? "boom" : "hit");
     appendLog(describe(s, before, m, hands));
     turnNo++;
     selected = null;
@@ -255,6 +257,7 @@
   function endGame(won) {
     ended = true;
     busy = false;
+    window.TKSound?.play(won ? "win" : "lose");
     setMessage($("w-message"), won ? "🎉 あなたの勝利！" : "😢 CPUの勝利…", won ? "win" : "lose");
     $("w-end").classList.remove("hidden");
     render();

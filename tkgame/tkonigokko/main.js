@@ -516,6 +516,7 @@
         body = win ? "時間切れまで逃げ切った！" : `時間切れのとき、あなたは${rule === "kei" ? "警察" : "鬼"}だった…`;
       }
     }
+    window.TKSound?.play(win ? "win" : "lose");
     $("ov-title").textContent = win ? "🎉 あなたの勝ち！" : "😢 あなたの負け…";
     $("ov-body").textContent = body;
     $("ov-btn").textContent = "もう一度（Enter）";
@@ -529,6 +530,7 @@
     p.iced = false;   // つかまっていても、変身すれば動ける鬼になる
     p.hits = 0;
     p.freeze = CFG.betrayFreezeSec;
+    window.TKSound?.play('alert');
     banner = { text: `⚠ ${traitorWord()}は ${p.name}！ 鬼に変身した！`, t: 3 };
     updateHud();
   }
@@ -540,6 +542,7 @@
     const onisWin = kind === "oni";
     const win = (me.orig || me.traitor) === onisWin; // あなたが鬼チームか、逃げる側か
     const t = players.find((p) => p.traitor);
+    window.TKSound?.play(win ? "win" : "lose");
     $("ov-title").textContent = win ? "🎉 あなたの勝ち！" : "😢 あなたの負け…";
     $("ov-body").textContent = `${onisWin ? "鬼チームが全員をつかまえた！" : "時間切れ！ 逃げ切った！"}\n🎭 ${traitorWord()}は${t.name}だった！`;
     $("ov-btn").textContent = "もう一度（Enter）";
@@ -551,6 +554,7 @@
     if (touchNeed < 2 || rule === "sunice") return false; // 太陽氷鬼は、タッチ2回の設定を使わない
     q.hits = (q.hits || 0) + 1;
     if (q.hits < 2) {
+      window.TKSound?.play('miss');
       q.safe = CFG.touchSafeSec;
       o.freeze = Math.max(o.freeze, CFG.touchFreezeSec);
       return true;
@@ -562,6 +566,7 @@
   // 鬼 o が逃げる側 q にタッチしたときの処理
   function tagged(o, q) {
     if (absorbTouch(o, q)) return;  // タッチ2回のとき、1回目はここまで
+    window.TKSound?.play('hit');
     if (rule === "swap") {          // 鬼が交代する
       o.isOni = false;
       o.safe = CFG.freezeSec;       // 前の鬼は、しばらく捕まらない
@@ -589,10 +594,12 @@
     const slot = JAIL_SLOTS[used % JAIL_SLOTS.length];
     q.x = slot[0]; q.y = slot[1];
     q.iced = true;
+    window.TKSound?.play('hit');
   }
 
   // ケイドロ: 檻の中の人を全員出す（左右の入口の外に立たせて、しばらく捕まらない）
   function releaseJail() {
+    window.TKSound?.play('levelup');
     runners().filter((q) => q.iced).forEach((q, i) => {
       const s = JAIL_EXITS[i % JAIL_EXITS.length];
       q.x = s[0]; q.y = s[1];
@@ -605,6 +612,7 @@
   function endSuper(kind) {
     state = "result";
     const win = (you().role === "killer") === (kind === "killer");
+    window.TKSound?.play(win ? "win" : "lose");
     $("ov-title").textContent = win ? "🎉 あなたの勝ち！" : "😢 あなたの負け…";
     $("ov-body").textContent = kind === "killer" ? "殺人鬼が一般人をつかまえた！"
       : kind === "jail" ? "警察が殺人鬼を全員檻に入れた！" : "時間切れまで一般人が逃げ切った！";
@@ -666,6 +674,7 @@
     if (my === 1) title = tops.length > 1 ? `🤝 ${ELEM_ICON[mine]}${ELEM_LABEL[mine]}は1位（引き分け）` : `🎉 ${ELEM_ICON[mine]}${ELEM_LABEL[mine]}が1位！ あなたの勝ち！`;
     else title = `😢 ${ELEM_ICON[mine]}${ELEM_LABEL[mine]}は${my}位… あなたの負け`;
     const first = kind === "all" ? `${ELEM_ICON[tops[0]]}${ELEM_LABEL[tops[0]]}だけが生き残った！` : "時間切れ！";
+    window.TKSound?.play(my !== 1 ? "lose" : tops.length > 1 ? "even" : "win");
     $("ov-title").textContent = title;
     $("ov-body").textContent = `${first}\n${podium}`;
     $("ov-btn").textContent = "もう一度（Enter）";
@@ -687,7 +696,7 @@
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < hitD) { hitD = d; hit = b; }
       });
-      if (hit && !absorbTouch(a, hit)) { hit.out = true; hit.outAt = modeSec - timeLeft; } // やられた時間（順位に使う）
+      if (hit && !absorbTouch(a, hit)) { hit.out = true; hit.outAt = modeSec - timeLeft; window.TKSound?.play('hit'); } // やられた時間（順位に使う）
     });
     updateHud();
     const alive = players.filter((p) => !p.out);
@@ -923,7 +932,9 @@
     if (state === "count") {
       countLeft -= dt;
       const n = Math.ceil(countLeft);
-      $("count").textContent = countLeft > 0 ? String(n) : "スタート！";
+      const text = countLeft > 0 ? String(n) : "スタート！";
+      if ($("count").textContent !== text) window.TKSound?.play(countLeft > 0 ? "count" : "call"); // 数字が変わったときだけ
+      $("count").textContent = text;
       if (countLeft <= -0.6) {
         $("count").classList.add("hidden");
         state = "play";
@@ -965,6 +976,9 @@
         let thaw = sunNear;
         if (!thaw && fireNear && !q.touching) { q.melt = (q.melt || 0) + 1; thaw = q.melt >= 2; }
         q.touching = near;
+        if (thaw) window.TKSound?.play('ok');
+        else if (fireNear && q.melt === 1 && !q.meltHeard) { window.TKSound?.play('spawn'); }
+        q.meltHeard = !thaw && q.melt === 1;
         if (thaw) { q.iced = false; q.melt = 0; q.touching = false; q.safe = CFG.thawSafeSec; }
       });
     }
@@ -976,6 +990,7 @@
         if (free.some((f) => Math.hypot(f.x - q.x, f.y - q.y) < CFG.radius * 2)) {
           q.iced = false;
           q.safe = CFG.thawSafeSec;
+          window.TKSound?.play('ok');
         }
       });
     }
@@ -986,6 +1001,7 @@
       runners().filter((q) => q.iced).forEach((q) => {
         const near = free.some((f) => Math.hypot(f.x - q.x, f.y - q.y) < CFG.radius * 2);
         if (near && !q.touching) {
+          window.TKSound?.play(q.peeled ? "ok" : "spawn");
           if (q.peeled) { q.iced = false; q.peeled = false; q.safe = CFG.thawSafeSec; }
           else q.peeled = true;
         }
@@ -1045,6 +1061,7 @@
           potions = [];
           if (speed) dropPotion("speed");
           if (heal) dropPotion("heal");
+          window.TKSound?.play('call');
           banner = { text: speed && heal ? "💊 足が速くなる薬と、❤️ ライフ回復薬が落ちた！" : speed ? "💊 足が速くなる薬が落ちた！" : "❤️ ライフ回復薬が落ちた！", t: 3 };
         }
       }
@@ -1053,6 +1070,7 @@
       const p = players.find((q) => canTake(q, pt) && Math.hypot(q.x - pt.x, q.y - pt.y) < CFG.radius + CFG.potionPick);
       if (!p) return;
       potions.splice(potions.indexOf(pt), 1);
+      window.TKSound?.play('coin');
       if (pt.kind === "heal") {
         p.hits = 0;
         banner = { text: `❤️ ${p.name}がライフを1回復した！`, t: 2.5 };

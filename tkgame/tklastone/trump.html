@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>トランプ＆ラストカード</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>トランプ＆ラストカード</h1>
+  </header>
+
+  <section id="setup">
+    <nav class="row"><a class="tab" href="index.html">ラストカード</a><a class="tab on" href="trump.html">トランプ</a></nav>
+    <h2>ゲーム</h2>
+    <div id="games" class="row"></div>
+    <h2>人数（あなた＋CPU）</h2>
+    <div id="counts" class="row"></div>
+    <div id="richOptions" hidden>
+      <h2>ルール</h2>
+      <label><input type="checkbox" id="skip5"> 5回し（5を出すと5人飛ばす）</label>
+      <label><input type="checkbox" id="cut8"> 8ぎり（8を出すと場が流れて、もう一度自分の番）</label>
+      <label><input type="checkbox" id="jback"> 11バック（Jを出すと、場が流れるまで強さが逆）</label>
+      <label><input type="checkbox" id="stairs"> 階段（同じマークの続き番号を3枚以上で出せる）</label>
+    </div>
+    <ul id="rules-sevens" hidden>
+      <li>7を先に並べて、となりの数字をつなげて出す。♦7を持っていた人から</li>
+      <li>パスは3回まで。4回目は脱落して、手札が場に並ぶ</li>
+      <li>手札を先になくした人の勝ち。ジョーカーなし</li>
+    </ul>
+    <ul id="rules-rich" hidden>
+      <li>場より強いカードを、同じ枚数で出す。強さは 3 → K、A、2、ジョーカー（2枚入り）の順。♦3を持つ人から</li>
+      <li>パスした人は、場が流れるまで出せない。全員がパスしたら場が流れる</li>
+      <li>同じ数字を4枚以上出すと<b>革命</b>（強さが逆になる）</li>
+      <li>カードをえらんで「出す」を押す。勝負は1回（カードの交換はなし）</li>
+    </ul>
+    <ul id="rules-baba" hidden>
+      <li>同じ数字の2枚は捨てる。次の人の手札から1枚ずつ引いていく</li>
+      <li>最後にジョーカーを持っていた人の負け</li>
+    </ul>
+    <ul id="rules-jiji" hidden>
+      <li>はじめに、だれも知らない1枚を抜く。あとはババ抜きと同じ（ジョーカーなし）</li>
+      <li>最後に1枚残った人の負け。抜いたカードは最後に分かる</li>
+    </ul>
+    <ul id="rules-bj" hidden>
+      <li>ディーラーより21に近ければ勝ち。22以上はバースト（負け）。Aは1か11、絵札は10</li>
+      <li>ヒット（もう1枚）・スタンド（止める）・ダブル（賭けを2倍にして1枚だけ引く）・スプリット（同じ点の2枚を2つの手に分ける。1回まで）</li>
+      <li>ディーラーは17以上で止まる。ブラックジャック（最初の2枚で21）は1.5倍もらえる</li>
+      <li>チップ1000から。0になったら終わり</li>
+    </ul>
+    <ul id="rules-poker" hidden>
+      <li>5枚配って、賭ける → 好きな枚数を1回だけ交換 → もう一度賭ける → 役の強い人がもらう</li>
+      <li>役は弱い順に、ワンペア・ツーペア・スリーカード・ストレート・フラッシュ・フルハウス・フォーカード・ストレートフラッシュ</li>
+      <li>参加料10。賭けは交換前が20ずつ、交換後が40ずつ（上げるのは3回まで）。ジョーカーなし</li>
+      <li>チップ1000から。自分が0になるか、相手がみんな0になったら終わり</li>
+    </ul>
+    <button id="start" class="big">スタート</button>
+  </section>
+
+  <section id="game" hidden>
+    <div id="others" class="row"></div>
+    <div id="board" class="row"></div>
+    <p id="message" aria-live="polite"></p>
+    <div id="actions" class="row"></div>
+    <div class="row">
+      <button id="play" hidden>出す</button>
+      <button id="pass" hidden>パス</button>
+      <button id="quit">やめる</button>
+    </div>
+    <div id="hand" class="row"></div>
+  </section>
+
+  <div id="modal" hidden>
+    <div class="box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body" class="row"></div>
+    </div>
+  </div>
+
+  <script src="../sound.js" data-bgm="cards"></script>
+  <script src="logicTrump.js"></script>
+  <script src="logicCasino.js"></script>
+  <script src="trump.js"></script>
+</body>
+</html>

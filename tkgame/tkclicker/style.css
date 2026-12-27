@@ -1,0 +1,28 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; min-height: 100vh; padding: 12px 12px 32px;
+  background: radial-gradient(ellipse at 50% 0%, #1a1446, #0b1026 70%) fixed;
+  color: #fff; text-align: center;
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+header a { position: absolute; left: 12px; top: 12px; color: #b9c2e8; font-size: 13px; }
+h1 { margin: 24px 0 12px; color: #38e8ff; text-shadow: 0 0 18px rgba(56, 232, 255, .6); }
+/* 左に施設、右に押すところ */
+.layout { display: grid; grid-template-columns: 360px minmax(0, 420px); gap: 24px; justify-content: center; align-items: start; }
+/* ボタンはブラウザのふつうの見た目 */
+button { font: inherit; padding: 6px 16px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#fever { min-height: 1.5em; margin: 0; color: #ffe066; font-size: 20px; font-weight: 700; }
+#yen { margin: 8px 0 0; font-size: 40px; font-weight: 700; }
+#rate { color: #b9c2e8; font-size: 13px; }
+#press { display: block; margin: 16px auto; padding: 16px 64px; font-size: 22px; }
+.facility { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.facility p { grid-column: 1 / -1; margin: 0; font-size: 13px; text-align: left; }
+.facility button { padding: 6px; font-size: 13px; }
+/* せまい画面では、押すところを上にする */
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 420px); }
+  main { order: -1; }
+}
+h2 { font-size: 16px; margin: 20px 0 8px; }
+#cursors { font-size: 20px; line-height: 1.5; word-break: break-all; }
+#erase { margin-top: 24px; font-size: 12px; }

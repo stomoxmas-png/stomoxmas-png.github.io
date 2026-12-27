@@ -40,6 +40,7 @@
   function clear(key, body) {
     stop();
     done.add(key);
+    window.TKSound?.play(done.size === SPOTS.length ? 'levelup' : 'coin');
     if (counts && day <= WEEK) total++;
     draw();
     body.textContent = "";
@@ -53,6 +54,7 @@
     stop();
     halt();
     current = spot.key;
+    window.TKSound?.play('spawn');
     $("mission").classList.remove("hidden");
     $("mission-title").textContent = `${spot.place}：${spot.title}`;
     const body = $("mission-body");
@@ -81,6 +83,7 @@
     ["表", "裏"].forEach((side) => row.appendChild(button(side, () => {
       const result = rand(2) ? "表" : "裏";
       if (result === side) return clear("well", body);
+      window.TKSound?.play('miss');
       msg.textContent = `結果は「${result}」…はずれ。もう一度！`;
     })));
     body.appendChild(msg);
@@ -95,6 +98,7 @@
       const cpu = rand(3);
       const r = (cpu - mine + 3) % 3; // 0=あいこ 1=勝ち 2=負け
       if (r === 1) return clear("bar", body);
+      window.TKSound?.play(r === 0 ? 'even' : 'miss');
       msg.textContent = `CPUは${HANDS[cpu]}。${r === 0 ? "あいこ！" : "負け…"}もう一度！`;
     })));
     body.appendChild(msg);
@@ -124,7 +128,8 @@
       const submit = () => {
         const text = input.value.trim().replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
         if (!text || !left()) return;
-        if (Number(text) !== answer) { msg.textContent = "ちがうよ"; input.value = ""; return; }
+        if (Number(text) !== answer) { window.TKSound?.play('miss'); msg.textContent = "ちがうよ"; input.value = ""; return; }
+        window.TKSound?.play('ok');
         msg.textContent = "";
         if (++right >= QUIZ) return clear(key, body);
         next();
@@ -146,6 +151,7 @@
         show();
         if (left()) return;
         stop();
+        window.TKSound?.play('lose');
         body.textContent = "";
         body.appendChild(el("p", "big", `時間切れ…（${right} / ${QUIZ}問）`));
         body.appendChild(button("もう一度", () => quiz(body, key, op), "btn"));

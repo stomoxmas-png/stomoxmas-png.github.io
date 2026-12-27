@@ -68,7 +68,7 @@
     s.color = top(s).color || s.colors.slice().sort((a, b) => held(b) - held(a))[0];
   }
 
-  function createGame({ players, swap7, rotate0, party, superParty, friend, flip, rng = Math.random }) {
+  function createGame({ players, swap7, rotate0, party, superParty, friend, flip, lie, rng = Math.random }) {
     const deck = shuffle(flip ? makeFlipDeck(rng) : makeDeck(party || superParty, superParty, friend), rng);
     const hands = Array.from({ length: players }, () => deck.splice(0, HAND));
     // 最初の場札は数字のカード
@@ -78,6 +78,7 @@
       hands, deck, discard: [first], color: first.color,
       turn: 0, dir: 1, drawnId: null, passes: 0, winner: null,
       link: null, pile: null, pending: false, mirrored: [], friend: !!friend, rally: null, flip: !!flip, side: 'light', colors: COLORS,
+      lie: !!lie, claim: null, shown: { color: first.color, value: first.value },
     };
   }
 
@@ -89,6 +90,8 @@
 
   function canPlay(s, p, card) {
     if (s.winner !== null || s.pending || p !== s.turn) return false;
+    // 嘘モードは伏せて出すので、どのカードでも出せる（宣言が場に合っていればいい）
+    if (s.lie) return !s.claim && (s.drawnId === null || card.id === s.drawnId);
     // つみあげ中は、その色かワイルドだけ
     if (s.pile) return card.color === null || card.color === s.pile.color;
     if (s.drawnId !== null && card.id !== s.drawnId) return false;
@@ -151,7 +154,8 @@
     const p = s.turn;
     const hand = s.hands[p];
     const card = hand.find(c => c.id === cardId);
-    if (!card || !canPlay(s, p, card)) return null;
+    // 嘘モードは claim と judge で出す
+    if (s.lie || !card || !canPlay(s, p, card)) return null;
     s.mirrored = [];
     if (s.pile) return playOnPile(s, p, card, opt);
     const isWild = card.color === null;
@@ -356,7 +360,7 @@
 
   // 1枚引く。つみあげ中は、積まれたカードを全部引き取る。引いたカードが出せれば手番のまま（出すか pass）
   function draw(s) {
-    if (s.winner !== null || s.pending || s.drawnId !== null) return null;
+    if (s.winner !== null || s.pending || s.claim || s.drawnId !== null) return null;
     const p = s.turn;
     s.mirrored = [];
     if (s.rally) {
@@ -390,7 +394,7 @@
   }
 
   function pass(s) {
-    if (s.winner !== null || s.drawnId === null) return false;
+    if (s.winner !== null || s.claim || s.drawnId === null) return false;
     endTurn(s);
     return true;
   }
@@ -399,7 +403,138 @@
     return hand.reduce((sum, c) => sum + (c.color === null ? 50 : /^\d$/.test(c.value) ? Number(c.value) : 20), 0);
   }
 
+  // ---- 嘘モード: 伏せて出して宣言し、「嘘！」がなければ宣言どおりになる ----
+
+  // 嘘で言えるカードの全部
+  const FACES = [...COLORS.flatMap(color => ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'skip', 'rev', 'd2']
+    .map(value => ({ color, value }))), { color: null, value: 'wild' }, { color: null, value: 'w4' }];
+
+  // いまの場に出せると宣言できるカード
+  const claimable = s => FACES.filter(f => f.color === null || f.color === s.color || f.value === s.shown.value);
+
+  const same = (a, b) => a.value === b.value && a.color === b.color;
+
+  // opt: { face, color, target, called }。face は宣言するカード。出せないときは null
+  function claim(s, cardId, opt = {}) {
+    const p = s.turn;
+    const hand = s.hands[p];
+    const card = hand.find(c => c.id === cardId);
+    if (!s.lie || !card || !canPlay(s, p, card)) return null;
+    const face = opt.face && claimable(s).find(f => same(f, opt.face));
+    if (!face || (face.color === null && !COLORS.includes(opt.color))) return null;
+    if (s.swap7 && face.value === '7' && hand.length > 1
+      && !(opt.target >= 0 && opt.target < s.n && opt.target !== p)) return null;
+    hand.splice(hand.indexOf(card), 1);
+    s.claim = { player: p, card, face, color: face.color || opt.color, target: opt.target, called: !!opt.called };
+    s.drawnId = null;
+    s.passes = 0;
+    return s.claim;
+  }
+
+  // challenger は「嘘！」と言った人。だれも言わなければ null
+  function judge(s, challenger = null) {
+    if (!s.claim || challenger === s.claim.player) return null;
+    const { player: p, card, face, color, target, called } = s.claim;
+    const truth = same(card, face);
+    const ev = { player: p, card, face, challenger, truth };
+    const hand = s.hands[p];
+    s.claim = null;
+    s.mirrored = [];
+    if (challenger !== null && !truth) {
+      // 嘘がばれた: カードは手札に戻り、2枚引いて番が終わる。場は変わらない
+      hand.push(card);
+      ev.drew = take(s, p, 2).length;
+      endTurn(s);
+      return ev;
+    }
+    if (challenger !== null) ev.drew = take(s, challenger, 2).length;
+    s.discard.push(card);
+    s.shown = { ...face };
+    s.color = color;
+    if (!hand.length) {
+      if (DRAW[face.value]) take(s, nextOf(s, p), DRAW[face.value]);
+      s.winner = p;
+      return ev;
+    }
+    let step = 1;
+    if (s.swap7 && face.value === '7') {
+      [s.hands[p], s.hands[target]] = [s.hands[target], s.hands[p]];
+      ev.swapWith = target;
+    } else if (s.rotate0 && face.value === '0') {
+      const old = s.hands.slice();
+      for (let i = 0; i < s.n; i++) s.hands[nextOf(s, i)] = old[i];
+      ev.rotated = true;
+    } else {
+      if (hand.length === 1 && !called) { take(s, p, 2); ev.forgot = true; }
+      if (face.value === 'rev') {
+        s.dir *= -1;
+        if (s.n === 2) step = 2;
+      } else if (face.value === 'skip') {
+        ev.skipped = nextOf(s, p);
+        step = 2;
+      } else if (DRAW[face.value]) {
+        ev.victim = nextOf(s, p);
+        ev.drew2 = take(s, ev.victim, DRAW[face.value]).length;
+        step = 2;
+      }
+    }
+    endTurn(s, step);
+    return ev;
+  }
+
+  // CPU のだれが「嘘！」と言うか。伏せたカードは見ない。言わなければ null
+  function cpuChallenge(s) {
+    const { player: p, face } = s.claim;
+    const cpus = [...Array(s.n).keys()].filter(i => i !== 0 && i !== p);
+    if (!cpus.length) return null;
+    // 宣言されたカードを全部自分で持っていれば、嘘だと分かる
+    const copies = face.color === null ? 4 : face.value === '0' ? 1 : 2;
+    const sure = cpus.find(i => s.hands[i].filter(c => same(c, face)).length >= copies);
+    if (sure !== undefined) return sure;
+    // 人数が多くても言われすぎないように、「だれかが言う確率」で決める
+    const victim = DRAW[face.value] ? nextOf(s, p) : -1;
+    let chance = 0.15;
+    if (!s.hands[p].length) chance = 0.6;
+    else if (s.hands[p].length <= 2) chance += 0.15;
+    if (face.color === null || !/^\d$/.test(face.value)) chance += 0.1;
+    if (cpus.includes(victim)) chance += 0.15;
+    if (s.rng() >= chance) return null;
+    return cpus.includes(victim) && s.rng() < 0.6 ? victim : cpus[Math.floor(s.rng() * cpus.length)];
+  }
+
+  function cpuLie(s) {
+    const p = s.turn;
+    const hand = s.hands[p];
+    const list = playable(s);
+    const faces = claimable(s);
+    const held = color => hand.filter(c => c.color === color).length;
+    const pick = a => a[Math.floor(s.rng() * a.length)];
+    const honest = list.filter(c => faces.some(f => same(f, c)));
+    // 正直に出せても、ときどきは嘘をつく
+    const tell = honest.length && s.rng() < 0.85;
+    if (!tell && !honest.length && s.rng() >= 0.6 && (s.deck.length || s.discard.length > 1 || s.drawnId !== null)) {
+      return { type: s.drawnId === null ? 'draw' : 'pass' };
+    }
+    let card;
+    let face;
+    if (tell) {
+      card = honest.slice().sort((a, b) => held(b.color) - held(a.color))[0];
+      face = card;
+    } else {
+      // 嘘のときは、点数の高いカードを捨てて、ばれにくい数字を言うことが多い
+      card = list.slice().sort((a, b) => points([b]) - points([a]))[0];
+      const lies = faces.filter(f => !same(f, card));
+      const numbers = lies.filter(f => /^\d$/.test(f.value) && f.color === s.color);
+      face = numbers.length && s.rng() < 0.8 ? pick(numbers) : pick(lies);
+    }
+    const color = COLORS.slice().sort((a, b) => held(b) - held(a))[0];
+    const others = [...Array(s.n).keys()].filter(i => i !== p);
+    const target = others.reduce((a, b) => (s.hands[b].length < s.hands[a].length ? b : a));
+    return { type: 'claim', id: card.id, face: { color: face.color, value: face.value }, color, target, called: true };
+  }
+
   function cpuMove(s) {
+    if (s.lie) return cpuLie(s);
     const p = s.turn;
     const hand = s.hands[p];
     const list = playable(s);
@@ -456,7 +591,7 @@
     return { type: 'play', id: card.id, extra, color, target: fewest, link, discard, pair, called: true };
   }
 
-  const api = { COLORS, DARK, makeDeck, createGame, canPlay, playable, play, draw, pass, points, cpuMove, top, nextOf, sameNumber, resolvePoint, partner };
+  const api = { COLORS, DARK, makeDeck, createGame, canPlay, playable, play, draw, pass, points, cpuMove, top, nextOf, sameNumber, resolvePoint, partner, claimable, claim, judge, cpuChallenge };
   if (typeof module !== 'undefined') module.exports = api;
   else root.LastOne = api;
 })(this);

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1026">
+<title>TKほりほり洞窟</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="cross">＋</div>
+  <div id="bar-box"><div id="bar"></div></div>
+  <p id="target"></p>
+
+  <div id="hud">
+    <a href="../index.html">← TKゲーム</a>
+    <p id="money"></p>
+    <p id="pick"></p>
+    <p id="bag"></p>
+    <p id="depth"></p>
+    <button type="button" id="toshop">地上の店へ（E）</button>
+  </div>
+  <p id="message" aria-live="polite"></p>
+  <p id="help">WASD：移動／マウス：見回す／左クリック長押し：掘る／スペース：ジャンプ</p>
+
+  <div id="pad">
+    <button type="button" id="up" data-silent="1">▲</button>
+    <button type="button" id="left" data-silent="1">◀</button>
+    <button type="button" id="down" data-silent="1">▼</button>
+    <button type="button" id="right" data-silent="1">▶</button>
+  </div>
+  <div id="acts">
+    <button type="button" id="jump" data-silent="1">ジャンプ</button>
+    <button type="button" id="dig" data-silent="1">掘る</button>
+  </div>
+
+  <div id="shop" hidden>
+    <div class="box">
+      <h2>お店</h2>
+      <p id="now"></p>
+      <pre id="items"></pre>
+      <button type="button" id="sell">ぜんぶ売る</button>
+      <button type="button" id="upgrade"></button>
+      <button type="button" id="upbag"></button>
+      <button type="button" id="close">洞窟にもどる</button>
+      <button type="button" id="newcave">新しい洞窟にする</button>
+    </div>
+  </div>
+  <p id="notice" hidden></p>
+
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+  <script src="../sound.js" data-bgm="cave"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
