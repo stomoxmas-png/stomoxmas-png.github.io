@@ -15,6 +15,9 @@
   <div id="bar-box"><div id="bar"></div></div>
   <p id="target"></p>
 
+  <div id="top">
+  <p id="order"></p>
+  <div id="top-row">
   <div id="hud">
     <a href="../index.html">← TKゲーム</a>
     <p id="money"></p>
@@ -22,8 +25,11 @@
     <p id="bag"></p>
     <p id="depth"></p>
     <button type="button" id="toshop">地上の店へ（E）</button>
+    <button type="button" id="toranch">🐄 牧場へ（R）</button>
   </div>
   <p id="message" aria-live="polite"></p>
+  </div>
+  </div>
   <p id="help">WASD：移動／マウス：見回す／左クリック長押し：掘る／スペース：ジャンプ</p>
 
   <div id="pad">
@@ -39,14 +45,51 @@
 
   <div id="shop" hidden>
     <div class="box">
-      <h2>お店</h2>
-      <p id="now"></p>
-      <pre id="items"></pre>
-      <button type="button" id="sell">ぜんぶ売る</button>
-      <button type="button" id="upgrade"></button>
-      <button type="button" id="upbag"></button>
-      <button type="button" id="close">洞窟にもどる</button>
-      <button type="button" id="newcave">新しい洞窟にする</button>
+      <h2>🏪 お店</h2>
+      <p class="wallet">所持金 <b id="now"></b></p>
+
+      <section>
+        <h3>① 宝石・木・牧場のものを売る</h3>
+        <ul id="items"></ul>
+        <button type="button" id="sell" class="main"></button>
+      </section>
+
+      <section>
+        <h3>② 強くする</h3>
+        <div class="card">
+          <p id="pickinfo"></p>
+          <button type="button" id="upgrade" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="axeinfo"></p>
+          <button type="button" id="upaxe" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="rankinfo"></p>
+          <button type="button" id="exam" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="baginfo"></p>
+          <button type="button" id="upbag" class="main"></button>
+        </div>
+      </section>
+
+      <section>
+        <h3>③ 時間をかえる（新しい洞窟になる）</h3>
+        <div class="times"></div>
+      </section>
+
+      <button type="button" id="close">⛏️ 洞窟にもどる</button>
+      <div class="sub">
+        <button type="button" id="reset"></button>
+      </div>
+    </div>
+  </div>
+  <div id="start">
+    <div class="box">
+      <h2>⛏️ いつ掘る？</h2>
+      <div class="times"></div>
+      <a href="../index.html">← TKゲーム</a>
     </div>
   </div>
   <p id="notice" hidden></p>

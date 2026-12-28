@@ -8,10 +8,14 @@ button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none
 #bar-box { position: fixed; left: 50%; top: calc(50% + 20px); width: 120px; height: 8px; margin-left: -60px; background: rgba(0, 0, 0, .4); pointer-events: none; }
 #bar { width: 0; height: 100%; background: #ffe066; }
 #target { position: fixed; left: 0; right: 0; top: calc(50% + 34px); text-align: center; font-size: 13px; pointer-events: none; text-shadow: 0 0 4px #000; }
-#hud { position: fixed; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 14px; text-shadow: 0 0 4px #000; }
+#top { position: fixed; left: 0; right: 0; top: 0; pointer-events: none; }
+#order { padding: 4px 8px; text-align: center; font-size: 12px; background: rgba(0, 0, 0, .5); }
+#order span { white-space: nowrap; }
+#top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px; }
+#hud { pointer-events: auto; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 14px; text-shadow: 0 0 4px #000; }
 #hud a { color: #fff; font-size: 13px; }
 #money { font-size: 22px; font-weight: 700; }
-#message { position: fixed; left: 0; right: 0; top: 12%; text-align: center; font-weight: 700; color: #ffe066; pointer-events: none; text-shadow: 0 0 4px #000; }
+#message { flex: 1; min-width: 0; text-align: right; font-weight: 700; color: #ffe066; pointer-events: none; text-shadow: 0 0 4px #000; }
 #help { position: fixed; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 12px; pointer-events: none; text-shadow: 0 0 4px #000; }
 #pad, #acts { position: fixed; display: none; }
 #pad { left: 10px; bottom: 50px; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 4px; }
@@ -28,6 +32,33 @@ button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none
   #help { display: none; }
 }
 #shop { position: fixed; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .6); }
-#shop .box { display: flex; flex-direction: column; gap: 8px; width: 320px; max-height: 100%; overflow: auto; padding: 16px; border-radius: 14px; background: #1a1446; border: 2px solid #38e8ff; text-align: center; }
-#shop h2, #shop pre { margin: 0; font-family: inherit; }
+#shop .box { display: flex; flex-direction: column; gap: 10px; width: 340px; max-width: 100%; max-height: 100%; overflow: auto; padding: 16px; border-radius: 14px; background: #1a1446; border: 2px solid #38e8ff; text-align: center; }
+#shop .box > * { flex-shrink: 0; }
+#shop h2, #shop h3, #shop ul { margin: 0; padding: 0; }
+#shop h3 { font-size: 14px; color: #38e8ff; text-align: left; }
+#shop button { touch-action: manipulation; border: 0; border-radius: 10px; background: #e6e9fb; color: #1a1446; font-weight: 700; cursor: pointer; }
+#shop button.main { background: #ffe066; }
+#shop button:disabled { background: rgba(255, 255, 255, .12); color: #9aa3c9; cursor: default; }
+.wallet { padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, .35); }
+.wallet b { display: block; font-size: 28px; color: #ffe066; }
+#shop section { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); }
+#items { list-style: none; font-size: 14px; }
+#items li { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .12); text-align: left; }
+#items li i { width: 12px; height: 12px; border-radius: 3px; }
+#items li b { margin-left: auto; }
+#items li.empty { justify-content: center; color: #9aa3c9; border: 0; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, .25); font-size: 13px; line-height: 1.6; }
+.card b { font-size: 15px; }
+#shop .sub { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 12px; }
+#shop #reset { color: #c0182b; }
+#start { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .6); }
+#start .box { display: flex; flex-direction: column; gap: 10px; width: 340px; max-width: 100%; max-height: 100%; overflow: auto; padding: 16px; border-radius: 14px; background: #1a1446; border: 2px solid #38e8ff; text-align: center; }
+#start h2 { margin: 0; }
+#start a { color: #fff; font-size: 13px; }
+.times { display: flex; flex-direction: column; gap: 8px; }
+.times button { border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+#start .times button { background: #e6e9fb; color: #1a1446; }
+#shop .times button.on { border-color: #38e8ff; }
+.times b { display: block; font-size: 16px; }
+.times small { display: block; font-size: 11px; }
 #notice { position: fixed; left: 16px; right: 16px; top: 40%; text-align: center; }
