@@ -674,6 +674,11 @@
   }
   $('toorchard').onclick = goOrchard;
 
+  // お店のワープ（スマホ用）。お店をとじてから、行き先のボタンと同じ移動をする
+  for (const b of document.querySelectorAll('#warp button')) {
+    b.onclick = () => { $('close').onclick(); $(b.dataset.to).onclick(); };
+  }
+
   // つかまえた生きものや、とった野菜は、30秒で同じ場所にもどる（体と重なるときは、もう少し待つ）
   function comeBack(cave, x, y, z, id) {
     setTimeout(() => {

@@ -105,3 +105,12 @@ button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none
   #shop section:nth-of-type(2) { grid-template-columns: 1fr 1fr; }
   #shop #close { position: sticky; bottom: 0; }
 }
+
+/* スマホ: 画面の移動ボタンは「お店」だけ。ほかの行き先は、お店のワープから */
+#warp { display: none; }
+@media (pointer: coarse) {
+  #travel button:not(#toshop) { display: none; }
+  #warp { display: grid; grid-area: warp; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); }
+  #warp h3 { grid-column: 1 / -1; }
+  #shop .box { grid-template-rows: auto auto auto 1fr auto; grid-template-areas: "title wallet" "warp warp" "sell upgrade" "times upgrade" "reset close"; }
+}
