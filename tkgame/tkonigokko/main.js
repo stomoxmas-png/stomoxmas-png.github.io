@@ -14,7 +14,7 @@
 // 薬は、ルールとは別に、2種類それぞれ なし / あり から選ぶ（あり: 30秒に1回、ランダムな場所に落ちる）。
 //   足が速くなる薬: 拾うと10秒だけ足が1.5倍速くなる。ライフ回復薬: タッチ2回のときだけ落ちる。1回タッチされた人だけが拾えて、ライフが1回復する。
 // タッチ回数は、ルールとは別に 1回 / 2回 から選ぶ（2回: 1回目のタッチは「あと1回」になるだけで、2回タッチされて初めて捕まる）。
-// 操作は矢印キー（WASDも可。v=左 b=上 n=右 スペース=下 でも動かせる）。スマホは、画面の左下（設定で右下にもできる）のスティック。タッチできる画面で、プレイ中だけ出る。
+// 操作は矢印キー（WASDも可。v=左 b=上 n=右 スペース=下 でも動かせる）。スマホは、画面の左下（設定で右下にもできる）の矢印ボタン。タッチできる画面で、プレイ中だけ出る。
 (() => {
   // スマホ（タッチできて、画面が小さい端末）では、横長のマップ（155:70に近い）にする。?wide=1 で、PCでも試せる（?wide=0 で、いつもの大きさ）
   const wideParam = new URLSearchParams(location.search).get("wide");
@@ -348,32 +348,16 @@
     if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; e.preventDefault(); }
   });
   window.addEventListener("keyup", (e) => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
-  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; endStick(); });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 
-  // ---- スマホ用スティック（x, y は -1〜1。向きだけ使って、速さはいつもの速さ） ----
-  const stick = { x: 0, y: 0 };
-  const stickEl = $("stick"), knobEl = $("knob");
-  let stickId = null;
+  // ---- スマホ用の矢印ボタン（押している間だけ、矢印キーと同じ） ----
   if ("ontouchstart" in window || navigator.maxTouchPoints > 0) document.body.classList.add("touch");
-  function moveStick(e) {
-    const r = stickEl.getBoundingClientRect();
-    const R = r.width / 2, lim = R - knobEl.offsetWidth / 2; // つまみが動ける範囲
-    const vx = e.clientX - (r.left + R), vy = e.clientY - (r.top + R);
-    const len = Math.hypot(vx, vy);
-    const k = len > lim ? lim / len : 1;
-    knobEl.style.transform = `translate(${vx * k}px, ${vy * k}px)`;
-    if (len < lim * 0.25) { stick.x = 0; stick.y = 0; } // まん中のあたりは、止まる
-    else { stick.x = vx / len; stick.y = vy / len; }
+  for (const [id, dir] of [["btn-up", "u"], ["btn-left", "l"], ["btn-down", "d"], ["btn-right", "r"]]) {
+    const b = $(id);
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys[dir] = true; });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(type, () => { keys[dir] = false; });
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
   }
-  function endStick() {
-    stickId = null;
-    stick.x = 0; stick.y = 0;
-    knobEl.style.transform = "";
-  }
-  stickEl.addEventListener("pointerdown", (e) => { stickId = e.pointerId; stickEl.setPointerCapture(e.pointerId); moveStick(e); e.preventDefault(); });
-  stickEl.addEventListener("pointermove", (e) => { if (e.pointerId === stickId) moveStick(e); });
-  stickEl.addEventListener("pointerup", (e) => { if (e.pointerId === stickId) endStick(); });
-  stickEl.addEventListener("pointercancel", (e) => { if (e.pointerId === stickId) endStick(); });
   // 裏切り者・人狼の「変身」ボタン（キーボードのEnterと同じ）
   $("transform-btn").addEventListener("click", () => { if (state === "play" && isBetray()) transform(you()); });
   $("ov-btn").addEventListener("click", startCountdown);
@@ -437,7 +421,7 @@
     });
   }
   potionBtns.forEach((b) => b.addEventListener("click", () => setPotion(b.dataset.k, b.dataset.v === "1")));
-  // スマホのスティックの場所（左下 / 右下。えらんだ側をブラウザに覚えておく）
+  // スマホの矢印ボタンの場所（左下 / 右下。えらんだ側をブラウザに覚えておく）
   let stickSide = "left";
   try { if (localStorage.getItem("onigokko-stick-side") === "right") stickSide = "right"; } catch (e) { /* 覚えられなくても動く */ }
   const sideBtns = all(".sidebtn");
@@ -760,7 +744,6 @@
     if (p.iced) return;
     let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
     let dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
-    if (stick.x || stick.y) { dx = stick.x; dy = stick.y; } // スティックは、どの向きにも動かせる
     if (p.isOni && p.freeze > 0) return;
     const len = Math.hypot(dx, dy) || 1;
     const sp = p.isOni ? oniSpeedNow() : CFG.runnerSpeed;
@@ -1378,7 +1361,7 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    document.body.classList.toggle("playing", state === "play" || state === "count"); // スティックは、プレイ中だけ出す
+    document.body.classList.toggle("playing", state === "play" || state === "count"); // 矢印ボタンは、プレイ中だけ出す
     update(dt);
     draw();
     requestAnimationFrame(frame);

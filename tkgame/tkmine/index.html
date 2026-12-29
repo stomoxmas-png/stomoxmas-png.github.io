@@ -24,13 +24,18 @@
     <p id="pick"></p>
     <p id="bag"></p>
     <p id="depth"></p>
-    <button type="button" id="toshop">地上の店へ（E）</button>
-    <button type="button" id="toranch">🐄 牧場へ（R）</button>
+    <div id="travel">
+      <button type="button" id="toshop">地上の店へ（E）</button>
+      <button type="button" id="toranch">🐄 牧場へ（R）</button>
+      <button type="button" id="tofarm">🌱 畑へ（F）</button>
+      <button type="button" id="topond">🎣 池へ（G）</button>
+      <button type="button" id="toorchard">🍒 果樹園へ（H）</button>
+    </div>
   </div>
   <p id="message" aria-live="polite"></p>
   </div>
   </div>
-  <p id="help">WASD：移動／マウス：見回す／左クリック長押し：掘る／スペース：ジャンプ</p>
+  <p id="help">WASD：移動／マウス：見回す／左クリック長押し：掘る／め：ジャンプ／ろ：ダッシュ</p>
 
   <div id="pad">
     <button type="button" id="up" data-silent="1">▲</button>
@@ -49,7 +54,7 @@
       <p class="wallet">所持金 <b id="now"></b></p>
 
       <section>
-        <h3>① 宝石・木・牧場のものを売る</h3>
+        <h3>① 持ち物を売る</h3>
         <ul id="items"></ul>
         <button type="button" id="sell" class="main"></button>
       </section>
@@ -65,8 +70,24 @@
           <button type="button" id="upaxe" class="main"></button>
         </div>
         <div class="card">
+          <p id="spearinfo"></p>
+          <button type="button" id="upspear" class="main"></button>
+        </div>
+        <div class="card">
           <p id="rankinfo"></p>
           <button type="button" id="exam" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="farminfo"></p>
+          <button type="button" id="farmexam" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="fruitinfo"></p>
+          <button type="button" id="fruitexam" class="main"></button>
+        </div>
+        <div class="card">
+          <p id="mushinfo"></p>
+          <button type="button" id="mushexam" class="main"></button>
         </div>
         <div class="card">
           <p id="baginfo"></p>

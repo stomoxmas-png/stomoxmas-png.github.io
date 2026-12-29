@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>ケシバト</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>ケシバト</h1>
+    <p id="wins"></p>
+  </header>
+
+  <main>
+    <section id="play">
+      <p id="turn" aria-live="polite"></p>
+      <div id="board">
+        <canvas id="view" width="1000" height="700"></canvas>
+        <div id="result" hidden>
+          <p id="winner"></p>
+          <button type="button" id="again">もう一度（Enter）</button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <!-- よく押すボタンは、上にまとめて大きくする -->
+      <div id="controls">
+        <button type="button" id="go" data-silent="1">はじく！（Enter）</button>
+        <div id="powers" aria-label="力"></div>
+        <div class="row">
+          <button type="button" id="left">⟲ 左へ</button>
+          <b id="deg"></b>
+          <button type="button" id="right">右へ ⟳</button>
+        </div>
+        <input type="range" id="angle" min="0" max="359" step="1" aria-label="角度">
+        <p class="help">盤面をドラッグしても角度を決められます。←→：角度／↑↓：力</p>
+      </div>
+
+      <div id="settings">
+        <div id="modes" class="pick"><span>あそぶ人数</span></div>
+        <div id="tense" class="pick"><span>緊張モード</span></div>
+        <div id="stages" class="pick"><span>ステージ</span></div>
+        <div id="sizes" class="pick"><span>机の大きさ</span></div>
+        <div id="shapes" class="pick"><span>机の形</span></div>
+        <div id="eraser1" class="pick"><span></span></div>
+        <div id="eraser2" class="pick"><span></span></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../sound.js" data-bgm="hands"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

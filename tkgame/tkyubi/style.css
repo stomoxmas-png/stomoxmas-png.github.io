@@ -247,3 +247,12 @@ h2 { margin: 0; font-size: 20px; }
 .num-grid .num-btn { width: 100%; min-width: 0; }
 .num-grid .num-zero { grid-column: 1 / -1; }
 .opt-note { margin-left: 6px; color: var(--sub); font-weight: 400; font-size: 12px; }
+
+/* ===== ボタンを押しやすくする ===== */
+.btn { min-height: 52px; }
+.btn.small { min-height: 44px; font-size: 15px; padding: 8px 16px; }
+.choices { gap: 14px; }
+.choice { min-width: 96px; min-height: 88px; justify-content: center; }
+.num-btn { min-height: 56px; }
+.action-btn { min-height: 76px; justify-content: center; }
+.end-buttons { flex-wrap: wrap; }

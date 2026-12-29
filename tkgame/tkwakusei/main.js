@@ -77,8 +77,42 @@
   const canvas = $("game"), ctx = canvas.getContext("2d");
   const nextCtx = $("next").getContext("2d");
 
+  // ---- 星の形（丸・三角・四角） ----
+  // 大きさ r は丸の半径。三角と四角は、丸と見た目の大きさが近くなるようにして、箱のはばに入るように上限をつける
+  let form = "circle";
+  const FORMS = { circle: { name: "丸" }, tri: { name: "三角", n: 3, k: 1.35, a0: -Math.PI / 2 }, square: { name: "四角", n: 4, k: 1.2, a0: Math.PI / 4 } };
+  // 中心から角までの長さ
+  function reach(r) {
+    if (form === "circle") return r;
+    const width = (S ? S.xr - S.xl : WR - WL) - 4;
+    return Math.min(r * FORMS[form].k, form === "tri" ? width / Math.sqrt(3) : width / Math.SQRT2);
+  }
+  // 置いたときの、左右のはばの半分
+  const halfW = (r) => (form === "circle" ? r : reach(r) * (form === "tri" ? Math.sqrt(3) / 2 : Math.SQRT1_2));
+  function corners(x, y, r, angle) {
+    const { n, a0 } = FORMS[form], R = reach(r);
+    return Array.from({ length: n }, (_, i) => { const a = a0 + angle + (i * 2 * Math.PI) / n; return [x + R * Math.cos(a), y + R * Math.sin(a)]; });
+  }
+
   // ---- 星の絵（ゲーム画面・つぎ・進化の図で共通） ----
-  function drawPlanet(c, lv, x, y, r) {
+  function drawPlanet(c, lv, x, y, r, angle = 0) {
+    if (form === "circle") { drawRound(c, lv, x, y, r); return; }
+    // 三角・四角は、角まで届く大きさの丸い絵を、形に切りぬく
+    const pts = corners(0, 0, r, angle);
+    const path = () => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); };
+    c.save();
+    c.translate(x, y);
+    c.save();
+    path(); c.clip();
+    c.rotate(angle);
+    drawRound(c, lv, 0, 0, reach(r));
+    c.restore();
+    path();
+    c.strokeStyle = "rgba(255, 255, 255, 0.55)"; c.lineWidth = Math.max(1, r * 0.04); c.lineJoin = "round"; c.stroke();
+    if (!earthOnly && PLANETS[lv].k === 7) ring(c, 0, 0, r, Math.PI, Math.PI * 2); // 土星の輪は、形の外にも出す
+    c.restore();
+  }
+  function drawRound(c, lv, x, y, r) {
     const k = earthOnly ? 4 : PLANETS[lv].k; // 絵のばんごう（地球モードは、ぜんぶ地球）
     c.save();
     if (k === 10) { // シリウス: 青白い、つよい光
@@ -204,7 +238,7 @@
     const a = rndLevel();
     if (!doubleMode) return [a, -1];
     const room = (S.xr - S.xl) / 2 - 2;
-    for (let i = 0; i < 30; i++) { const b = rndLevel(); if (PLANETS[a].r + PLANETS[b].r + 1 <= room) return [a, b]; }
+    for (let i = 0; i < 30; i++) { const b = rndLevel(); if (halfW(PLANETS[a].r) + halfW(PLANETS[b].r) + 1 <= room) return [a, b]; }
     return [a, -1]; // ならべて入る相手がいなければ（逆進化の「大」など）、その回は1個だけ
   }
   function newGame() {
@@ -273,7 +307,7 @@
   // ---- 星を落とす ----
   function drop() {
     if (state !== "play" || cooldown > 0) return;
-    piece().forEach((p) => balls.push({ x: p.x, y: dropY(p.r), vx: 0, vy: 0, r: p.r, lv: p.lv, age: 0, pop: 0, dead: false }));
+    piece().forEach((p) => balls.push({ x: p.x, y: dropY(reach(p.r)), vx: 0, vy: 0, a: 0, w: 0, r: p.r, lv: p.lv, age: 0, pop: 0, dead: false }));
     window.TKSound?.play('drop');
     curLv = nextLv; curLv2 = nextLv2; [nextLv, nextLv2] = rndPair();
     drawNext();
@@ -283,11 +317,11 @@
   // いま落とす星（2個落としは、ふたつ。すきまを2pxあけて、よこにならべる）の、場所と大きさ
   function piece() {
     const r1 = PLANETS[curLv].r;
-    if (curLv2 < 0) return [{ lv: curLv, r: r1, x: clampX(aimX, r1) }];
-    const r2 = PLANETS[curLv2].r, c = clampX(aimX, r1 + r2 + 1);
-    return [{ lv: curLv, r: r1, x: c - r2 - 1 }, { lv: curLv2, r: r2, x: c + r1 + 1 }];
+    if (curLv2 < 0) return [{ lv: curLv, r: r1, x: clampX(aimX, halfW(r1)) }];
+    const r2 = PLANETS[curLv2].r, c = clampX(aimX, halfW(r1) + halfW(r2) + 1);
+    return [{ lv: curLv, r: r1, x: c - halfW(r2) - 1 }, { lv: curLv2, r: r2, x: c + halfW(r1) + 1 }];
   }
-  const pieceHalfW = () => PLANETS[curLv].r + (curLv2 < 0 ? 0 : PLANETS[curLv2].r + 1);
+  const pieceHalfW = () => halfW(PLANETS[curLv].r) + (curLv2 < 0 ? 0 : halfW(PLANETS[curLv2].r) + 1);
 
   // ---- 箱のかたち ----
   // 壁は、点をつないだ線（上から入って、ぐるっと回って、反対がわの上まで）。この線のうち側が、星の入る中身。
@@ -333,10 +367,14 @@
   }
   let SHAPE_DEFS = withSegs(buildShapes(1, 1));
   let shapeKey = "rect", S = SHAPE_DEFS.rect;
-  const bestKey = () => "tkwakusei-best-" + shapeKey + (kinds === 10 ? "" : "-" + kinds) + (waterOn ? "-water2" : "") + (earthOnly ? "-earth" : "") + (reverse ? "-rev" : "") + (timeLimit ? "-t" + timeLimit : "") + (smallMode ? "-small" : "") + (doubleMode ? "-dbl" : "") + (shuffleOn ? "-shuf" : "") + (sizeKey === "s" ? "" : "-" + sizeKey);
+  const bestKey = () => "tkwakusei-best-" + shapeKey + (kinds === 10 ? "" : "-" + kinds) + (waterOn ? "-water2" : "") + (earthOnly ? "-earth" : "") + (reverse ? "-rev" : "") + (timeLimit ? "-t" + timeLimit : "") + (smallMode ? "-small" : "") + (doubleMode ? "-dbl" : "") + (shuffleOn ? "-shuf" : "") + (sizeKey === "s" ? "" : "-" + sizeKey) + (form === "circle" ? "" : "-" + form);
   // 星が、まっすぐ落ちたときに止まる高さ（まっすぐ下の目安の線に使う。星どうしは考えない）
   function landingY(x, r) {
-    for (let y = dropY(r); y < H + 60; y += 4) {
+    for (let y = dropY(reach(r)); y < H + 60; y += 4) {
+      if (form !== "circle") {
+        if (corners(x, y, r, 0).some((p) => outside(p[0], p[1]))) return y;
+        continue;
+      }
       if (S.segs.some((sg) => {
         const t = Math.max(0, Math.min(sg.len, (x - sg.ax) * sg.ux + (y - sg.ay) * sg.uy));
         return Math.hypot(x - (sg.ax + sg.ux * t), y - (sg.ay + sg.uy * t)) < r;
@@ -371,29 +409,34 @@
   }
   // 水中で、その星の中心がめざす高さ。軽い星は水面のすぐ下、重い星は底（f が大きいほど深い）
   const waterTarget = (b, f) => WATER_Y + b.r + 6 + f * (S.floor - WATER_Y - 2 * b.r);
+  // 重力・水の力をくわえて、速さをかえる
+  function accelerate(b, h) {
+    let g = GRAVITY, dragC = WATER_AIR_DRAG, dragY = WATER_AIR_DRAG;
+    if (waterOn) {
+      const sub = Math.max(0, Math.min(1, (b.y - WATER_Y) / b.r)); // 水にもぐっている度合い（0=空気の中、1=ぜんぶ水の中）
+      if (sub > 0) {
+        const f = PLANETS[b.lv].w / (PLANETS.length - 1); // 重さ（大きさの順位）（0=いちばん軽い … 1=いちばん重い）
+        const yT = waterTarget(b, f), dy = yT - b.y;
+        const vmax = dy > 0 ? SINK_MIN + (SINK_MAX - SINK_MIN) * f : RISE_MAX + (RISE_MIN - RISE_MAX) * f;
+        const vd = Math.max(-vmax, Math.min(vmax, dy * WATER_PULL)); // めざす速さ（めざす深さに近づくほど、ゆっくり）
+        b.vy += (vd - b.vy) * Math.min(1, WATER_TRACK * h) * sub;
+        if (Math.abs(dy) > 24) b.vx += Math.sin(swayT * 0.9 + b.y * 0.012) * WATER_SWAY * h * sub; // 動いているあいだだけ、水のながれでゆれる
+      }
+      g = GRAVITY * (1 - sub);                        // 空気の中では、ふつうに落ちる
+      dragC = WATER_AIR_DRAG + (WATER_DRAG - WATER_AIR_DRAG) * sub;
+      dragY = WATER_AIR_DRAG * (1 - sub);
+    }
+    b.vy += g * h;
+    b.vx *= 1 - dragC * h; b.vy *= 1 - dragY * h;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > MAX_SPEED) { b.vx *= MAX_SPEED / sp; b.vy *= MAX_SPEED / sp; }
+  }
   function step(dt) {
+    if (form !== "circle") { stepPoly(dt); return; }
     const h = dt / SUBSTEPS;
     for (let s = 0; s < SUBSTEPS; s++) {
       balls.forEach((b) => {
-        let g = GRAVITY, dragC = WATER_AIR_DRAG, dragY = WATER_AIR_DRAG;
-        if (waterOn) {
-          const sub = Math.max(0, Math.min(1, (b.y - WATER_Y) / b.r)); // 水にもぐっている度合い（0=空気の中、1=ぜんぶ水の中）
-          if (sub > 0) {
-            const f = PLANETS[b.lv].w / (PLANETS.length - 1); // 重さ（大きさの順位）（0=いちばん軽い … 1=いちばん重い）
-            const yT = waterTarget(b, f), dy = yT - b.y;
-            const vmax = dy > 0 ? SINK_MIN + (SINK_MAX - SINK_MIN) * f : RISE_MAX + (RISE_MIN - RISE_MAX) * f;
-            const vd = Math.max(-vmax, Math.min(vmax, dy * WATER_PULL)); // めざす速さ（めざす深さに近づくほど、ゆっくり）
-            b.vy += (vd - b.vy) * Math.min(1, WATER_TRACK * h) * sub;
-            if (Math.abs(dy) > 24) b.vx += Math.sin(swayT * 0.9 + b.y * 0.012) * WATER_SWAY * h * sub; // 動いているあいだだけ、水のながれでゆれる
-          }
-          g = GRAVITY * (1 - sub);                        // 空気の中では、ふつうに落ちる
-          dragC = WATER_AIR_DRAG + (WATER_DRAG - WATER_AIR_DRAG) * sub;
-          dragY = WATER_AIR_DRAG * (1 - sub);
-        }
-        b.vy += g * h;
-        b.vx *= 1 - dragC * h; b.vy *= 1 - dragY * h;
-        const sp = Math.hypot(b.vx, b.vy);
-        if (sp > MAX_SPEED) { b.vx *= MAX_SPEED / sp; b.vy *= MAX_SPEED / sp; }
+        accelerate(b, h);
         b.x += b.vx * h; b.y += b.vy * h;
         walls(b, h);
       });
@@ -406,6 +449,139 @@
         }
         balls.forEach((b) => walls(b, h));
       }
+      merges.forEach(([a, b]) => merge(a, b));
+      if (merges.length) balls = balls.filter((b) => !b.dead);
+    }
+  }
+  // ---- 三角・四角の物理 ----
+  // 位置と向きを直接おし戻し、動いたぶんから速さをもとめる（回転する）。重さは r に比例
+  const POLY_ITER = 3, FRICTION = 0.4, MAX_PUSH = 1.2; // MAX_PUSH: 1回におし戻す上限（合体した直後に、はじけ飛ばないように）
+  const inertia = (b) => 0.47 * b.r * b.r * b.r;
+  // 箱の外にあるか
+  function outside(x, y) {
+    const pts = S.pts;
+    if (S.spill && (y < pts[0][1] || x < S.xl || x > S.xr)) return false; // 半円は、ふちより上や外は、こぼれる場所
+    let inside = false;
+    const loop = S.spill ? pts : [...pts];
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      const [ax, ay] = loop[i], [bx, by] = loop[j];
+      if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    }
+    return !inside;
+  }
+  // 点が多角形の中にあるとき、いちばん近い辺まで出すための向きと深さ
+  function insideOf(poly, x, y) {
+    let best = null;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+      const len = Math.hypot(bx - ax, by - ay), nx = (by - ay) / len, ny = -(bx - ax) / len; // 外向き
+      const d = (ax - x) * nx + (ay - y) * ny;
+      if (d < 0) return null;
+      if (!best || d < best.depth) best = { nx, ny, depth: d };
+    }
+    return best;
+  }
+  // 2つの多角形の重なり（分離軸）。n は a から b への向き
+  function overlapOf(pa, pb, margin) {
+    let best = null;
+    for (const [poly, sign] of [[pa, 1], [pb, -1]]) {
+      for (let i = 0; i < poly.length; i++) {
+        const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+        const len = Math.hypot(bx - ax, by - ay), nx = (by - ay) / len, ny = -(bx - ax) / len;
+        const other = sign === 1 ? pb : pa;
+        const depth = (ax * nx + ay * ny) - Math.min(...other.map((p) => p[0] * nx + p[1] * ny));
+        if (depth <= -margin) return null;
+        if (!best || depth < best.depth) best = { nx: nx * sign, ny: ny * sign, depth };
+      }
+    }
+    return best;
+  }
+  // おし戻し1回ぶん。n は a が押される向きの反対（a は -n、b は +n へ動く）。b が null なら壁
+  function push(a, b, px, py, nx, ny, amount) {
+    const rax = px - a.x, ray = py - a.y, ca = rax * ny - ray * nx;
+    let w = 1 / a.r + (ca * ca) / inertia(a), cb = 0;
+    if (b) { cb = (px - b.x) * ny - (py - b.y) * nx; w += 1 / b.r + (cb * cb) / inertia(b); }
+    const l = amount / w;
+    a.x -= (nx * l) / a.r; a.y -= (ny * l) / a.r; a.a -= (ca * l) / inertia(a);
+    if (b) { b.x += (nx * l) / b.r; b.y += (ny * l) / b.r; b.a += (cb * l) / inertia(b); }
+  }
+  // 重なりをなくして、まさつをかける
+  function contact(a, b, px, py, nx, ny, depth, share) {
+    const d = Math.min(depth, MAX_PUSH) * share;
+    push(a, b, px, py, nx, ny, d);
+    const moved = (o) => [o.x - o.px - (o.a - o.pa) * (py - o.y), o.y - o.py + (o.a - o.pa) * (px - o.x)];
+    const ma = moved(a), mb = b ? moved(b) : [0, 0];
+    const tx = -ny, ty = nx;
+    const slide = (mb[0] - ma[0]) * tx + (mb[1] - ma[1]) * ty;
+    const max = FRICTION * d;
+    push(a, b, px, py, tx, ty, -Math.max(-max, Math.min(max, slide * share)));
+  }
+  function wallsPoly(b) {
+    const hits = [];
+    corners(b.x, b.y, b.r, b.a).forEach(([x, y]) => {
+      if (!outside(x, y)) return;
+      let near = null;
+      for (const sg of S.segs) {
+        const t = Math.max(0, Math.min(sg.len, (x - sg.ax) * sg.ux + (y - sg.ay) * sg.uy));
+        const cx = sg.ax + sg.ux * t, cy = sg.ay + sg.uy * t, d = Math.hypot(cx - x, cy - y);
+        if (!near || d < near.d) near = { d, cx, cy };
+      }
+      if (near.d > 0.001 && near.d < reach(b.r)) hits.push({ x, y, nx: (near.cx - x) / near.d, ny: (near.cy - y) / near.d, depth: near.d });
+    });
+    // 箱の角（旗型の屋根の先など）が、星の中に入ったとき
+    const poly = corners(b.x, b.y, b.r, b.a);
+    S.pts.forEach(([x, y]) => {
+      const hit = y > TOP && insideOf(poly, x, y);
+      if (hit) hits.push({ x, y, nx: -hit.nx, ny: -hit.ny, depth: hit.depth });
+    });
+    hits.forEach((c) => {
+      // contact は a を -n へ動かすので、向きを反対にしてわたす
+      contact(b, null, c.x, c.y, -c.nx, -c.ny, c.depth, 1 / hits.length);
+      if (c.ny < -0.3) b.sup = true;
+    });
+  }
+  function collidePoly(a, b, merges, first) {
+    if (a.dead || b.dead) return;
+    const far = reach(a.r) + reach(b.r) + 1;
+    if ((b.x - a.x) ** 2 + (b.y - a.y) ** 2 >= far * far) return;
+    const pa = corners(a.x, a.y, a.r, a.a), pb = corners(b.x, b.y, b.r, b.a);
+    const same = a.lv === b.lv && first;
+    const o = overlapOf(pa, pb, same ? 0.8 : 0); // 同じ星は、ほぼ触れたら合体
+    if (!o) return;
+    if (same) { merges.push([a, b]); return; }
+    if (o.depth <= 0) return;
+    const { nx, ny, depth } = o;
+    if (ny > 0.3) a.sup = true; else if (ny < -0.3) b.sup = true;
+    let pts = [...pa.filter((p) => insideOf(pb, p[0], p[1])), ...pb.filter((p) => insideOf(pa, p[0], p[1]))];
+    if (!pts.length) { // 辺どうしが交差しているだけのとき
+      const tip = (poly, sx, sy) => poly.reduce((m, p) => (p[0] * sx + p[1] * sy > m[0] * sx + m[1] * sy ? p : m));
+      const p = tip(pa, nx, ny), q = tip(pb, -nx, -ny);
+      pts = [[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]];
+    }
+    pts.forEach(([x, y]) => contact(a, b, x, y, nx, ny, depth, 1 / pts.length));
+  }
+  function stepPoly(dt) {
+    const h = dt / SUBSTEPS;
+    for (let s = 0; s < SUBSTEPS; s++) {
+      balls.forEach((b) => {
+        accelerate(b, h);
+        b.px = b.x; b.py = b.y; b.pa = b.a;
+        b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h;
+      });
+      const merges = [];
+      for (let it = 0; it < POLY_ITER; it++) {
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) collidePoly(balls[i], balls[j], merges, it === 0);
+        }
+        balls.forEach(wallsPoly);
+      }
+      balls.forEach((b) => {
+        b.vx = (b.x - b.px) / h; b.vy = (b.y - b.py) / h;
+        b.w = ((b.a - b.pa) / h) * (1 - (waterOn ? 3 : 1) * h); // 回転は、すこしずつ止まる
+        const sp = Math.hypot(b.vx, b.vy);
+        if (sp > MAX_SPEED) { b.vx *= MAX_SPEED / sp; b.vy *= MAX_SPEED / sp; }
+        b.w = Math.max(-15, Math.min(15, b.w));
+      });
       merges.forEach(([a, b]) => merge(a, b));
       if (merges.length) balls = balls.filter((b) => !b.dead);
     }
@@ -453,7 +629,7 @@
       return;
     }
     const lv = a.lv + (reverse ? -1 : 1);
-    const nb = { x, y, vx: (a.vx * ma + b.vx * mb) / tot, vy: (a.vy * ma + b.vy * mb) / tot, r: PLANETS[lv].r, lv, age: 0, pop: 0.25, dead: false };
+    const nb = { x, y, vx: (a.vx * ma + b.vx * mb) / tot, vy: (a.vy * ma + b.vy * mb) / tot, a: 0, w: 0, r: PLANETS[lv].r, lv, age: 0, pop: 0.25, dead: false };
     balls.push(nb);
     addScore(pointsFor(lv));
     window.TKSound?.play("merge", 0.6 + lv * 0.1); // 星が大きいほど高い音
@@ -478,7 +654,7 @@
     balls.forEach((b) => {
       b.age += dt;
       if (b.pop > 0) b.pop -= dt;
-      if (!S.spill && (b.sup || waterOn) && b.age > 1.2 && b.y - b.r < LINE_Y && Math.hypot(b.vx, b.vy) < (waterOn ? 45 : 150)) over = true; // ささえられて、線の上に出ている星（空中を落ちているだけの星は、数えない）
+      if (!S.spill && (b.sup || waterOn) && b.age > 1.2 && (form === "circle" ? b.y - b.r : Math.min(...corners(b.x, b.y, b.r, b.a).map((p) => p[1]))) < LINE_Y && Math.hypot(b.vx, b.vy) < (waterOn ? 45 : 150)) over = true; // ささえられて、線の上に出ている星（空中を落ちているだけの星は、数えない）
     });
     if (over && overT === 0) window.TKSound?.play("alert"); // 線をこえはじめたときに1回
     overT = over ? overT + dt : Math.max(0, overT - dt * 0.5); // 水中で星がゆれても、すぐには、もどらない
@@ -625,10 +801,10 @@
       const pc = piece();
       ctx.save();
       ctx.setLineDash([4, 8]); ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 2;
-      pc.forEach(({ r, x }) => { ctx.beginPath(); ctx.moveTo(x, dropY(r) + r); ctx.lineTo(x, landingY(x, r)); ctx.stroke(); });
+      pc.forEach(({ r, x }) => { ctx.beginPath(); ctx.moveTo(x, dropY(reach(r)) + halfW(r)); ctx.lineTo(x, landingY(x, r)); ctx.stroke(); });
       ctx.restore();
       ctx.globalAlpha = cooldown > 0 ? 0.35 : 1;
-      pc.forEach(({ lv, r, x }) => drawPlanet(ctx, lv, x, dropY(r), r));
+      pc.forEach(({ lv, r, x }) => drawPlanet(ctx, lv, x, dropY(reach(r)), r));
       ctx.globalAlpha = 1;
     }
     // 星
@@ -640,7 +816,7 @@
         ox = (Math.sin(T * 8.5 + b.wp) + 0.4 * Math.sin(T * 15 + b.wp * 1.7)) * WATER_SHAKE;
         oy = (Math.cos(T * 9.5 + b.wp * 1.3) + 0.4 * Math.cos(T * 14 + b.wp * 0.6)) * WATER_SHAKE * 0.8;
       }
-      drawPlanet(ctx, b.lv, b.x + ox, b.y + oy, b.r * s);
+      drawPlanet(ctx, b.lv, b.x + ox, b.y + oy, b.r * s, b.a);
     });
     if (waterOn) drawWaterFront(T);
     // 合体のエフェクト
@@ -722,6 +898,25 @@
     Object.entries(sizeBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
     best = Number(localStorage.getItem(bestKey()) || 0);
     showBest();
+    if (!quiet && state !== "play") newGame();
+  }
+  // 星の形（丸 / 三角 / 四角）
+  const formBtns = {};
+  Object.entries(FORMS).forEach(([key, f]) => {
+    const b = document.createElement("button");
+    b.className = "shapebtn";
+    b.textContent = f.name;
+    b.addEventListener("click", () => setForm(key));
+    $("forms").appendChild(b);
+    formBtns[key] = b;
+  });
+  function setForm(key, quiet) {
+    form = key;
+    localStorage.setItem("tkwakusei-form", key);
+    Object.entries(formBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
+    best = Number(localStorage.getItem(bestKey()) || 0);
+    showBest();
+    if (wheel) drawWheel();
     if (!quiet && state !== "play") newGame();
   }
   // 場所（宇宙 / 水中）
@@ -958,6 +1153,8 @@
   setShuffle(localStorage.getItem("tkwakusei-shuffle") === "1", true);
   const savedSize = localStorage.getItem("tkwakusei-size");
   setSize(SIZES[savedSize] ? savedSize : "s", true);
+  const savedForm = localStorage.getItem("tkwakusei-form");
+  setForm(FORMS[savedForm] ? savedForm : "circle", true);
   newGame();
   showView();
   requestAnimationFrame(frame);

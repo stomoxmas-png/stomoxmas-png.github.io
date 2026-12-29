@@ -26,3 +26,10 @@ button { font: inherit; padding: 6px 16px; touch-action: manipulation; user-sele
 h2 { font-size: 16px; margin: 20px 0 8px; }
 #cursors { font-size: 20px; line-height: 1.5; word-break: break-all; }
 #erase { margin-top: 24px; font-size: 12px; }
+
+/* ===== ボタンを押しやすくする ===== */
+button { min-height: 46px; padding: 8px 18px; }
+#press { width: 100%; max-width: 340px; min-height: 110px; font-size: 30px; }
+.facility { gap: 10px; }
+.facility button { min-height: 52px; font-size: 14px; }
+#erase { min-height: 40px; }

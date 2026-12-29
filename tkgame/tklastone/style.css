@@ -100,3 +100,9 @@ button.on { background: #ff4fd8; border-color: #fff; font-weight: 700; }
 .cell.on { background: #fff; }
 .cell.warm { color: #d0243a; }
 .cell.cool { color: #151a33; }
+
+/* ===== ボタンを押しやすくする ===== */
+button:not(.card), .tab { min-height: 48px; min-width: 72px; }
+.tab { display: inline-flex; align-items: center; justify-content: center; }
+.row { gap: 10px; }
+.big, #setup .big { min-height: 62px; min-width: 240px; font-size: 22px; }

@@ -14,6 +14,7 @@ button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none
 #top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px; }
 #hud { pointer-events: auto; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: 14px; text-shadow: 0 0 4px #000; }
 #hud a { color: #fff; font-size: 13px; }
+#pick { white-space: pre-line; }
 #money { font-size: 22px; font-weight: 700; }
 #message { flex: 1; min-width: 0; text-align: right; font-weight: 700; color: #ffe066; pointer-events: none; text-shadow: 0 0 4px #000; }
 #help { position: fixed; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 12px; pointer-events: none; text-shadow: 0 0 4px #000; }
@@ -62,3 +63,45 @@ button { font: inherit; padding: 8px 14px; touch-action: none; user-select: none
 .times b { display: block; font-size: 16px; }
 .times small { display: block; font-size: 11px; }
 #notice { position: fixed; left: 16px; right: 16px; top: 40%; text-align: center; }
+
+/* ===== ボタンを押しやすくする ===== */
+#travel { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 6px; text-shadow: none; }
+#travel button { min-height: 46px; padding: 4px 6px; font-size: 13px; font-weight: 700; border: 0; border-radius: 10px; background: rgba(230, 233, 251, .92); color: #1a1446; cursor: pointer; }
+#shop .box, #start .box { width: 420px; }
+#shop button { min-height: 48px; }
+#shop button.main { min-height: 54px; font-size: 16px; }
+#shop #close { min-height: 60px; font-size: 18px; position: sticky; bottom: 0; background: #38e8ff; }
+.times button { min-height: 58px; }
+#pad { grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 64px); gap: 6px; }
+#acts { gap: 12px; }
+#acts button { width: 112px; height: 78px; font-size: 17px; }
+
+/* ===== お店は画面いっぱい。横にならべて、スクロールを短くする ===== */
+#shop { padding: 8px 8px 40px; }
+#shop .box {
+  display: grid; width: 100%; max-width: none; height: 100%; padding: 12px; gap: 8px; align-content: start;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "title wallet" "sell upgrade" "times upgrade" "reset close";
+}
+#shop h2 { grid-area: title; align-self: center; }
+#shop .wallet { grid-area: wallet; padding: 4px; }
+#shop .wallet b { display: inline; margin-left: 10px; font-size: 24px; }
+#shop section:nth-of-type(1) { grid-area: sell; }
+#shop section:nth-of-type(2) { grid-area: upgrade; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; align-content: start; }
+#shop section:nth-of-type(3) { grid-area: times; align-self: start; }
+#shop section:nth-of-type(2) h3 { grid-column: 1 / -1; }
+#shop .card { justify-content: space-between; line-height: 1.4; }
+#shop #items { max-height: 24vh; overflow-y: auto; }
+#shop .times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#shop .times button { min-height: 44px; }
+#shop .times small { display: none; } /* 説明は、はじめの画面に出ている */
+#shop #close { grid-area: close; position: static; min-height: 52px; }
+#shop .sub { grid-area: reset; margin: 0; justify-content: flex-start; align-items: center; }
+
+/* せまい画面: たて1列。強くするカードは2列 */
+@media (max-width: 700px) {
+  #shop .box { display: flex; }
+  #shop section:nth-of-type(2) { grid-template-columns: 1fr 1fr; }
+  #shop #close { position: sticky; bottom: 0; }
+}

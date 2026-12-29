@@ -71,8 +71,11 @@
     $("setup").classList.add("hidden");
     $("table").classList.remove("hidden");
     $("log").textContent = "";
-    window.Missions.reset(!ROLES[me().role].wolfSide, (reached) => {
-      if (!reached) return;
+    window.Missions.reset(!ROLES[me().role].wolfSide, (reached, allDone) => {
+      if (!reached) {
+        if (allDone) closeDay("今日のミッションが全部終わりました。投票にうつります。");
+        return;
+      }
       endDay();
       log(`ミッションを${window.Missions.GOAL}個クリアしました！`, "system");
       finish("village");
@@ -112,17 +115,21 @@
     const tick = () => {
       const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       window.Missions.showTime(`⏱ のこり ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
-      if (left) return;
-      endDay();
-      cpuTalk();
-      log("時間切れです。投票にうつります。", "system");
-      if (me().alive) voting();
-      else { window.TKSound?.play('alert'); spectate("時間切れ"); }
+      if (!left) closeDay("時間切れです。投票にうつります。");
     };
     clearInterval(clock);
     window.Missions.newDay(G.day);
     clock = setInterval(tick, 250);
     tick();
+  }
+
+  // 時間切れ・ミッション全部クリアで、昼を終わらせる
+  function closeDay(message) {
+    endDay();
+    cpuTalk();
+    log(message, "system");
+    if (me().alive) voting();
+    else { window.TKSound?.play('alert'); spectate("昼はおわり"); }
   }
 
   function endDay() {

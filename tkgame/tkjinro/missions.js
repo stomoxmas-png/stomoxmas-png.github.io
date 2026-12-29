@@ -20,7 +20,7 @@
   // x, y は村の中の位置（%）
   const SPOTS = [
     { key: "bell", place: "鐘つき堂", icon: "🔔", title: "300回クリック", x: 12, y: 16, run: clicks },
-    { key: "well", place: "井戸", icon: "🪙", title: "コイントス", x: 87, y: 14, run: coin },
+    { key: "well", place: "井戸", icon: "🎲", title: "4面サイコロ", x: 87, y: 14, run: dice },
     { key: "bar", place: "酒場", icon: "✊", title: "CPUとじゃんけん", x: 13, y: 82, run: janken },
     { key: "school", place: "学校", icon: "➕", title: "1分で足し算15問", x: 88, y: 80, run: (body) => quiz(body, "school", "+") },
     { key: "market", place: "市場", icon: "➖", title: "1分で引き算15問", x: 50, y: 90, run: (body) => quiz(body, "market", "−") },
@@ -47,7 +47,7 @@
     body.appendChild(el("p", "big", "ミッション成功！"));
     if (done.size === SPOTS.length) body.appendChild(el("p", "big", "🎉 今日の5つを全部クリア！"));
     body.appendChild(button("マップにもどる", close, "btn"));
-    onClear(total >= GOAL);
+    onClear(total >= GOAL, done.size === SPOTS.length);
   }
 
   function open(spot) {
@@ -77,14 +77,14 @@
     body.appendChild(b);
   }
 
-  function coin(body) {
-    const msg = el("p", "big", "表か裏か、当てよう");
+  function dice(body) {
+    const msg = el("p", "big", "出る目（1〜4）を当てよう");
     const row = el("div", "choices");
-    ["表", "裏"].forEach((side) => row.appendChild(button(side, () => {
-      const result = rand(2) ? "表" : "裏";
-      if (result === side) return clear("well", body);
+    [1, 2, 3, 4].forEach((n) => row.appendChild(button(`🎲 ${n}`, () => {
+      const result = rand(4) + 1;
+      if (result === n) return clear("well", body);
       window.TKSound?.play('miss');
-      msg.textContent = `結果は「${result}」…はずれ。もう一度！`;
+      msg.textContent = `出た目は「${result}」…はずれ。もう一度！`;
     })));
     body.appendChild(msg);
     body.appendChild(row);

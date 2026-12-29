@@ -48,7 +48,7 @@
     }
     $('fever').textContent = state.fever > 0 ? `フィーバー！ ${C.FEVER.power}倍 あと${Math.ceil(state.fever)}秒` : '';
     $('yen').textContent = C.format(state.yen);
-    $('rate').textContent = `1回押すと ${C.format(C.perPress(state))}　／　毎秒 ${C.format(C.perSecond(state))}`;
+    $('rate').textContent = `ボタンLv${state.level}　／　1回押すと ${C.format(C.perPress(state))}　／　毎秒 ${C.format(C.perSecond(state))}`;
     $('upgrade').textContent = `ボタン強化（${C.format(C.upgradeCost(state))}）`;
     $('upgrade').disabled = state.yen < C.upgradeCost(state);
     // 絵は100個まで

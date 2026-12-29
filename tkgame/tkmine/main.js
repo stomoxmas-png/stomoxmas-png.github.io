@@ -53,7 +53,11 @@
     iron: ['#8b8b92', '#eab08a'], copper: ['#8b8b92', '#d9732e'], silver: ['#8b8b92', '#d6d6da'],
     gold: ['#8b8b92', '#ffd21f'], platinum: ['#8b8b92', '#b9f0e0'], rainbow: ['#8b8b92', '#ffffff'], bedrock: ['#3b3b44'], wood: ['#a8743c', '#d9a864'],
     leaves: ['#3f8f3a', '#2c6b2a'],
-    fence: ['#c9a06a', '#8a6236'],
+    fence: ['#c9a06a', '#8a6236'], ranchsoil: ['#5da844', '#7a5230'], farmsoil: ['#6b4a2b'], water: ['#2f86d6'], orchard: ['#7a5230'], orchardleaf: ['#2f7d46'],
+    mush1: ['#f5efdc', '#fbf6e6'], mush2: ['#d9ccb4', '#8a7358'], mush3: ['#e8c27a', '#d9861f'], mush4: ['#efe8da', '#a9896a'], mush5: ['#e6e0d4', '#8f8f96'], mush6: ['#e9dcc0', '#6b3f22'], mush7: ['#f3ece0', '#e8dcc6'], mush8: ['#f7f2e6', '#e3261f'], mush9: ['#e8531f', '#ff2a12'], mush10: ['#e8d6b0', '#8a5a30'],
+    fruit1: ['#3f8f3a', '#d81e3a'], fruit2: ['#3f8f3a', '#ff3b4e'], fruit3: ['#3f8f3a', '#7a3fb0'], fruit4: ['#3f8f3a', '#ff9a1f'], fruit5: ['#3f8f3a', '#e8641a'], fruit6: ['#3f8f3a', '#d92b2b'], fruit7: ['#3f8f3a', '#d9c56a'], fruit8: ['#3f8f3a', '#ffa3b8'], fruit9: ['#3f8f3a', '#e8b020'], fruit10: ['#3f8f3a', '#b6dc8a'], fruit11: ['#3f8f3a', '#1f8a3a'],
+    fish1: ['#2b2118', '#6b5640'], fish2: ['#8f9a86', '#e8e4cc'], fish3: ['#c8604a', '#f6a58a'], fish4: ['#3f6f9a', '#dfe8ee'], fish5: ['#b9a178', '#6e5a48'], fish6: ['#2a1830', '#f0a040'], fish7: ['#14275a', '#c9d2dc'], fish8: ['#23408f', '#dfe4ee'], fish9: ['#d98a6a', '#f6e2c8'], fish10: ['#e0524a', '#f7c3b8'],
+    veg1: ['#3f9b3a', '#ff4433'], veg2: ['#3f9b3a', '#e02a1f'], veg3: ['#3f9b3a', '#2f8f2f'], veg4: ['#3f9b3a', '#ffb300'], veg5: ['#3f9b3a', '#5b2a86'], veg6: ['#3f9b3a', '#ff7a1a'], veg7: ['#3f9b3a', '#f4f4ee'], veg8: ['#6fbf45', '#a8e063'], veg9: ['#5e9c6a', '#b8d99a'], veg10: ['#8cc34a', '#f1f3c4'],
     meat1: ['#fff4d6', '#fff4d6'], meat2: ['#f5a3b5', '#f5a3b5'], meat3: ['#4a4440', '#f4f1ea'], meat4: ['#b9773f', '#b9773f'], meat5: ['#f7f7f7', '#f7f7f7'], meat6: ['#c4667c', '#c4667c'], meat7: ['#33261f', '#cbbd9e'], meat8: ['#7d4522', '#7d4522'], meat9: ['#c99b6d', '#c99b6d'], meat10: ['#1c1a1c', '#1c1a1c'],
     log1: ['#d8b98a', '#b89666'], log2: ['#bb935f', '#97723f'], log3: ['#8f6638', '#6b4825'], log4: ['#54371f', '#352111'],
     log5: ['#b4612a', '#f0a05a'], log6: ['#a9adb8', '#eef0f6'], log7: ['#d9a400', '#ffe866'], log8: ['#8fd1c2', '#e4fff8'],
@@ -64,15 +68,16 @@
     c.width = c.height = 16;
     const g = c.getContext('2d');
     const [base, extra] = COLORS[key];
+    const soil = key === 'grass' || key === 'ranchsoil';
     for (let x = 0; x < 16; x++) {
       for (let y = 0; y < 16; y++) {
-        g.fillStyle = key === 'grass' && y > 3 ? extra : base;
+        g.fillStyle = soil && y > 3 ? extra : base;
         g.fillRect(x, y, 1, 1);
         g.fillStyle = `rgba(0,0,0,${Math.random() * 0.22})`;
         g.fillRect(x, y, 1, 1);
       }
     }
-    if (extra && key !== 'grass') {
+    if (extra && !soil) {
       g.fillStyle = extra;
       // 木の皮のすじ。虹色の木は、すじごとに色を変える
       if (key.startsWith('log')) for (let i = 0; i < 5; i++) {
@@ -93,8 +98,10 @@
   }
 
   const box = new T.BoxGeometry(1, 1, 1);
+  // 四角いブロックではなく、形を組み立てて描くもの
+  const isShape = b => !!(b.animal || b.crop || b.fish || b.fruit || b.mush);
   const meshes = M.BLOCKS.map(b => {
-    if (!b || b.animal) return null; // 生きものは、四角ではなく形を組み立てる
+    if (!b || isShape(b)) return null; // 生きもの・野菜・魚は、四角ではなく形を組み立てる
     const map = texture(b.key);
     // 宝石は、暗いところでも少し光る
     const glow = b.price > 5 && !b.tool;
@@ -150,20 +157,222 @@
     return g;
   }
 
+  // 野菜。これも箱を組み合わせて作る
+  function crop(block) {
+    const [leaf, color] = COLORS[block.key];
+    const g = new T.Group();
+    const part = (c, w, h, d, x, y, z, tilt = 0) => {
+      const p = new T.Mesh(box, paint(c));
+      p.scale.set(w, h, d);
+      p.position.set(x, y, z);
+      p.rotation.z = tilt;
+      g.add(p);
+    };
+    const kind = block.crop;
+    if (kind === 'carrot' || kind === 'daikon') {
+      // 土から頭を出した根と、その上の葉
+      const w = kind === 'daikon' ? 0.3 : 0.2;
+      part(color, w, 0.34, w, 0, 0.17, 0);
+      for (const x of [-1, 0, 1]) part(leaf, 0.07, 0.38, 0.07, x * 0.1, 0.5, 0, -x * 0.5);
+    } else if (kind === 'lettuce' || kind === 'cabbage') {
+      for (const x of [-0.24, 0.24]) part(leaf, 0.1, 0.3, 0.46, x, 0.16, 0, x > 0 ? -0.5 : 0.5);
+      for (const z of [-0.24, 0.24]) part(leaf, 0.46, 0.24, 0.1, 0, 0.13, z);
+      part(color, 0.4, 0.36, 0.4, 0, 0.22, 0);
+      if (kind === 'lettuce') for (const [x, z] of [[-0.12, 0.1], [0.12, -0.08], [0.02, 0.02]]) part(leaf, 0.18, 0.1, 0.18, x, 0.43, z);
+    } else if (kind === 'hakusai') {
+      part(color, 0.36, 0.66, 0.36, 0, 0.33, 0);
+      part(leaf, 0.3, 0.14, 0.3, 0, 0.72, 0);
+      for (const x of [-0.21, 0.21]) part(leaf, 0.08, 0.5, 0.34, x, 0.28, 0, x > 0 ? -0.2 : 0.2);
+    } else {
+      // くきに実がなる
+      part('#4d7a2a', 0.06, 0.72, 0.06, 0, 0.36, 0);
+      part(leaf, 0.42, 0.06, 0.16, 0, 0.66, 0);
+      part(leaf, 0.16, 0.06, 0.42, 0, 0.46, 0);
+      const [w, h] = { minitomato: [0.11, 0.11], tomato: [0.22, 0.2], greenpepper: [0.18, 0.22], paprika: [0.22, 0.28], eggplant: [0.15, 0.34] }[kind];
+      const spots = [[0.16, 0.5, 0.1], [-0.16, 0.34, -0.08], [-0.06, 0.56, 0.16]];
+      if (kind === 'minitomato') spots.push([0.1, 0.28, -0.16], [0.18, 0.36, 0.1], [-0.18, 0.56, 0.02]);
+      for (const [x, y, z] of spots) part(color, w, h, w, x, y, z);
+    }
+    return g;
+  }
+
+  // 池の魚と貝。水面に半分つかっている
+  function seafood(block) {
+    const [back, belly] = COLORS[block.key];
+    const g = new T.Group();
+    const part = (c, w, h, d, x, y, z, ry = 0, rx = 0) => {
+      const p = new T.Mesh(box, paint(c));
+      p.scale.set(w, h, d);
+      p.position.set(x, y, z);
+      p.rotation.set(rx, ry, 0);
+      g.add(p);
+    };
+    const kind = block.fish;
+    if (kind === 'shijimi' || kind === 'asari') {
+      const s = kind === 'asari' ? 1.4 : 1;
+      for (const [x, z] of [[-0.18, -0.1], [0.16, 0.14]]) {
+        part(back, 0.26 * s, 0.1, 0.2 * s, x, 0.06, z, x * 3);
+        part(belly, 0.16 * s, 0.08, 0.12 * s, x, 0.13, z, x * 3);
+        if (kind === 'asari') part('#f2ead8', 0.04, 0.02, 0.27, x, 0.18, z, x * 3);
+      }
+    } else if (kind === 'hotate') {
+      // 扇の形の貝
+      for (let i = -3; i <= 3; i++) {
+        const a = i * 0.28;
+        part(i % 2 ? back : belly, 0.09, 0.09, 0.4, Math.sin(a) * 0.18, 0.08, Math.cos(a) * 0.18 - 0.14, a);
+      }
+      part(back, 0.22, 0.07, 0.08, 0, 0.08, -0.16);
+    } else if (kind === 'uni') {
+      part(back, 0.32, 0.26, 0.32, 0, 0.16, 0);
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        part(back, 0.04, 0.04, 0.24, Math.sin(a) * 0.24, 0.18, Math.cos(a) * 0.24, a);
+        part(back, 0.04, 0.24, 0.04, Math.sin(a) * 0.11, 0.38, Math.cos(a) * 0.11);
+      }
+      part(belly, 0.12, 0.04, 0.12, 0, 0.31, 0);
+    } else {
+      const s = { shishamo: 0.6, aji: 0.8, salmon: 1, tai: 1.1, tuna: 1.35, marlin: 1.35 }[kind];
+      // タイは、背の高いひれをつける
+      if (kind === 'tai') part(back, 0.05, 0.16, 0.4, 0, 0.14 + 0.2 * s, -0.02);
+      part(back, 0.2 * s, 0.14 * s, 0.6 * s, 0, 0.14 + 0.07 * s, 0);
+      part(belly, 0.19 * s, 0.14 * s, 0.56 * s, 0, 0.14 - 0.07 * s, 0);
+      part(back, 0.05 * s, 0.34 * s, 0.14 * s, 0, 0.14, -0.37 * s);
+      part(back, 0.04 * s, (kind === 'marlin' ? 0.3 : 0.12) * s, 0.22 * s, 0, 0.14 + 0.18 * s, 0);
+      for (const x of [-0.102, 0.102]) part('#111111', 0.01, 0.05 * s, 0.05 * s, x * s, 0.17, 0.21 * s);
+      if (kind === 'marlin') part(back, 0.035, 0.035, 0.46, 0, 0.16, 0.6);
+    }
+    return g;
+  }
+
+  // 果物。畑のものは土の上、木のものはくきでぶら下がる
+  function fruitShape(block) {
+    const [leaf, color] = COLORS[block.key];
+    const g = new T.Group();
+    const part = (c, w, h, d, x, y, z, ry = 0) => {
+      const p = new T.Mesh(box, paint(c));
+      p.scale.set(w, h, d);
+      p.position.set(x, y, z);
+      p.rotation.y = ry;
+      g.add(p);
+    };
+    // 角をけずったように見せる丸
+    const ball = (c, r, x, y, z) => {
+      part(c, r * 2, r * 1.4, r * 1.4, x, y, z);
+      part(c, r * 1.4, r * 2, r * 1.4, x, y, z);
+      part(c, r * 1.4, r * 1.4, r * 2, x, y, z);
+    };
+    const stem = (y, h) => part('#5a3a1c', 0.03, h, 0.03, 0, y, 0);
+    const kind = block.fruit;
+    if (kind === 'strawberry') {
+      for (const [x, z] of [[-0.18, 0.1], [0.16, 0.14], [0.02, -0.18]]) {
+        part(color, 0.18, 0.14, 0.18, x, 0.17, z);
+        part(color, 0.1, 0.1, 0.1, x, 0.06, z);
+        part(leaf, 0.2, 0.04, 0.2, x, 0.26, z, 0.7);
+      }
+    } else if (kind === 'melon') {
+      ball(color, 0.27, 0, 0.28, 0);
+      for (const x of [-0.11, 0.11]) part('#eef6d8', 0.025, 0.55, 0.4, x, 0.28, 0);
+      stem(0.62, 0.14);
+      part('#5a3a1c', 0.18, 0.03, 0.03, 0, 0.69, 0);
+    } else if (kind === 'watermelon') {
+      ball(color, 0.38, 0, 0.39, 0);
+      for (const x of [-0.19, 0, 0.19]) part('#0d3d18', 0.06, 0.78, 0.55, x, 0.39, 0);
+      stem(0.84, 0.1);
+    } else if (kind === 'cherry') {
+      for (const x of [-0.13, 0.13]) {
+        ball(color, 0.1, x, 0.4, 0);
+        part('#4d7a2a', 0.025, 0.36, 0.025, x / 2, 0.66, 0);
+      }
+      part(leaf, 0.22, 0.04, 0.14, 0, 0.86, 0);
+    } else if (kind === 'grape') {
+      for (const [x, y] of [[-0.13, 0.62], [0, 0.62], [0.13, 0.62], [-0.07, 0.49], [0.07, 0.49], [0, 0.36]]) ball(color, 0.085, x, y, 0);
+      stem(0.82, 0.22);
+    } else if (kind === 'pineapple') {
+      part(color, 0.34, 0.46, 0.34, 0, 0.38, 0);
+      part('#a86a14', 0.36, 0.04, 0.36, 0, 0.28, 0);
+      part('#a86a14', 0.36, 0.04, 0.36, 0, 0.48, 0);
+      for (const ry of [0, Math.PI / 2]) part(leaf, 0.3, 0.2, 0.05, 0, 0.71, 0, ry);
+      part(leaf, 0.08, 0.34, 0.08, 0, 0.8, 0);
+    } else {
+      const r = { dekopon: 0.2, kaki: 0.19, apple: 0.23, pear: 0.23, peach: 0.24 }[kind];
+      ball(color, r, 0, 0.46, 0);
+      if (kind === 'dekopon') ball(color, 0.08, 0, 0.46 + r + 0.04, 0);
+      if (kind === 'kaki') part('#4d6b22', 0.24, 0.05, 0.24, 0, 0.46 + r, 0);
+      stem(0.46 + r + 0.13, 0.16);
+      part(leaf, 0.16, 0.03, 0.1, 0.08, 0.46 + r + 0.14, 0);
+    }
+    return g;
+  }
+
+  // キノコ。[じく, かさ] の色で、かさの形を種類ごとに変える
+  function mushShape(block) {
+    const [stalk, cap] = COLORS[block.key];
+    const g = new T.Group();
+    const part = (c, w, h, d, x, y, z) => {
+      const p = new T.Mesh(box, paint(c));
+      p.scale.set(w, h, d);
+      p.position.set(x, y, z);
+      g.add(p);
+    };
+    // じくと、かさが1本分。x・z は置く場所、h はじくの高さ、w はかさの幅
+    const one = (x, z, h, w, stemW = w * 0.4) => {
+      part(stalk, stemW, h, stemW, x, h / 2, z);
+      part(cap, w, w * 0.28, w, x, h + w * 0.14, z);
+      part(cap, w * 0.65, w * 0.2, w * 0.65, x, h + w * 0.36, z);
+    };
+    const kind = block.mush;
+    if (kind === 'enoki') {
+      for (let i = 0; i < 9; i++) one((i % 3 - 1) * 0.1, (Math.floor(i / 3) - 1) * 0.1, 0.3 + (i * 7 % 5) * 0.04, 0.08, 0.03);
+    } else if (kind === 'maitake') {
+      part(stalk, 0.24, 0.18, 0.24, 0, 0.09, 0);
+      for (const [x, y, z] of [[-0.18, 0.2, 0], [0.18, 0.24, 0.05], [0, 0.28, -0.17], [0.02, 0.22, 0.18], [0, 0.38, 0]]) part(cap, 0.26, 0.07, 0.2, x, y, z);
+    } else if (kind === 'nameko' || kind === 'shimeji') {
+      for (const [x, z, h] of [[-0.14, -0.06, 0.2], [0.12, -0.12, 0.28], [0.02, 0.12, 0.24], [0.17, 0.1, 0.15]]) one(x, z, h, 0.17, kind === 'shimeji' ? 0.08 : 0.06);
+    } else if (kind === 'hiratake') {
+      for (const [x, y, z] of [[-0.14, 0.2, 0.02], [0.14, 0.32, -0.04], [0.02, 0.44, 0.08]]) {
+        part(stalk, 0.08, y, 0.08, x / 2, y / 2, z / 2);
+        part(cap, 0.34, 0.06, 0.26, x, y, z);
+      }
+    } else if (kind === 'kaen') {
+      for (const [x, z, h] of [[-0.14, 0, 0.34], [0, 0.1, 0.58], [0.13, -0.04, 0.44], [0.02, -0.14, 0.26]]) {
+        part(cap, 0.1, h, 0.1, x, h / 2, z);
+        part(stalk, 0.06, 0.1, 0.06, x, h + 0.05, z);
+      }
+    } else {
+      const [h, w, stemW] = { shiitake: [0.2, 0.46, 0.14], mushroom: [0.16, 0.34, 0.16], beniten: [0.36, 0.46, 0.12], matsutake: [0.44, 0.32, 0.18] }[kind];
+      one(0, 0, h, w, stemW);
+      if (kind === 'beniten') for (const [x, z] of [[-0.14, -0.1], [0.12, 0.12], [0.1, -0.13], [-0.1, 0.13], [0, 0]]) part('#ffffff', 0.07, 0.04, 0.07, x, h + (x ? 0.29 : 0.47) * w, z);
+    }
+    return g;
+  }
+
+  // 手に持つ槍。魚や貝をねらっている間だけ出す
+  const spear = new T.Group();
+  for (const [color, w, h, d, z] of [['#9a6b3a', 0.025, 0.025, 0.8, 0], ['#d9dde6', 0.05, 0.02, 0.16, -0.47]]) {
+    const p = new T.Mesh(box, paint(color));
+    p.scale.set(w, h, d);
+    p.position.z = z;
+    spear.add(p);
+  }
+  spear.visible = false;
+  camera.add(spear);
+  scene.add(camera);
+
   // 空気にふれているブロックだけを並べる
   function rebuild() {
     const count = M.BLOCKS.map(() => 0);
     herd.clear();
     // 生きもののいるマスは、すき間があるので空気と同じにあつかう
-    const see = (x, y, z) => { const v = M.get(world, x, y, z); return !v || !!M.BLOCKS[v].animal; };
+    const see = (x, y, z) => { const v = M.get(world, x, y, z); return !v || isShape(M.BLOCKS[v]); };
     const m = new T.Matrix4();
     for (let x = 0; x < M.W; x++) {
       for (let y = 0; y < M.H; y++) {
         for (let z = 0; z < M.D; z++) {
           const v = M.get(world, x, y, z);
           if (!v) continue;
-          if (M.BLOCKS[v].animal) {
-            const g = animal(M.BLOCKS[v]);
+          if (isShape(M.BLOCKS[v])) {
+            const b = M.BLOCKS[v];
+            const g = (b.mush ? mushShape : b.fruit ? fruitShape : b.fish ? seafood : b.crop ? crop : animal)(b);
             g.position.set(x + 0.5, y, z + 0.5);
             g.rotation.y = (x * 7 + z * 3) % 8 * Math.PI / 4;
             herd.add(g);
@@ -189,9 +398,32 @@
 
   // 画面の一番上の、宝石の硬さの順（左ほどやわらかい）
   const order = list => list.sort((a, b) => a.time - b.time).map(b => `<span>${b.name}</span>`).join(' ＜ ');
-  $('order').innerHTML = '硬さ: ' + order(M.BLOCKS.filter(b => b && b.price > 1 && !b.tool))
-    + '<br>木: ' + order(M.BLOCKS.filter(b => b && b.tool === 'axe'))
-    + '<br>牧場: ' + order(M.BLOCKS.filter(b => b && b.tool === 'ranch'));
+  const ORDERS = {
+    gem: '宝石: ' + order(M.BLOCKS.filter(b => b && b.price > 1 && !b.tool)),
+    tree: '木: ' + order(M.BLOCKS.filter(b => b && b.tool === 'axe'))
+      + '<br>キノコ: ' + order(M.BLOCKS.filter(b => b && b.tool === 'mush')),
+    ranch: '牧場: ' + order(M.BLOCKS.filter(b => b && b.tool === 'ranch')),
+    farm: '畑: ' + order(M.BLOCKS.filter(b => b && b.tool === 'farm'))
+      + '<br>畑の果物: ' + order(M.BLOCKS.filter(b => b && b.field)),
+    orchard: '果樹: ' + order(M.BLOCKS.filter(b => b && b.fruit && !b.field)),
+    pond: '池: ' + order(M.BLOCKS.filter(b => b && b.tool === 'spear')),
+  };
+  // いる場所の順番だけを出す（地下は宝石、牧場は生きもの、畑は野菜、池は魚と貝、果樹園は果物、ほかの地上は木）
+  let place = '';
+  function showOrder() {
+    const { x2, z1, z2 } = M.RANCH;
+    const inRanch = body.x >= Math.floor(M.RANCH.gate.x) && body.x < x2 + 1 && body.z >= z1 && body.z < z2 + 1;
+    const farm = M.FARM;
+    const inFarm = body.x >= farm.x1 && body.x < Math.floor(farm.gate.x) + 1 && body.z >= farm.z1 && body.z < farm.z2 + 1;
+    const pond = M.POND;
+    const inPond = body.x >= pond.x1 && body.x < pond.x2 + 1 && body.z >= pond.z1 && body.z < Math.floor(pond.gate.z) + 1;
+    const yard = M.ORCHARD;
+    const inOrchard = body.x >= yard.x1 && body.x < yard.x2 + 1 && body.z >= yard.z1 - 2;
+    const next = body.y < M.GROUND - 0.5 ? 'gem' : inRanch ? 'ranch' : inFarm ? 'farm' : inPond ? 'pond' : inOrchard ? 'orchard' : 'tree';
+    if (next === place) return;
+    place = next;
+    $('order').innerHTML = ORDERS[place];
+  }
 
   function say(text) {
     $('message').textContent = text;
@@ -201,7 +433,7 @@
     const count = M.bagCount(state);
     const size = M.BAGS[state.pack].size;
     $('money').textContent = `💰${state.money.toLocaleString('ja-JP')}円`;
-    $('pick').textContent = `${M.PICKS[state.pick].name}・${M.AXES[state.axe].name}・${M.RANKS[state.rank].name}`;
+    $('pick').textContent = `${M.PICKS[state.pick].name}・${M.AXES[state.axe].name}・${M.SPEARS[state.spear].name}\n検定 ${[M.RANKS[state.rank], M.FARM_RANKS[state.farm], M.FRUIT_RANKS[state.fruit], M.MUSH_RANKS[state.mush]].map(r => r.name.replace('検定', '')).join('・')}`;
     $('bag').textContent = `バックパック ${count}/${size}${count >= size ? ' いっぱい！' : ''}（${M.bagValue(state).toLocaleString('ja-JP')}円ぶん）`;
   }
 
@@ -260,6 +492,15 @@
       : `🪓 <b>${axe.name}</b><br>最強です！`;
     buyButton('upaxe', nextAxe);
 
+    const sp = M.SPEARS[state.spear];
+    const nextSpear = M.SPEARS[state.spear + 1];
+    const catches = M.BLOCKS.filter(b => b && b.tool === 'spear' && b.level === state.spear + 1).map(b => b.name).join('・');
+    $('spearinfo').innerHTML = nextSpear
+      ? `🔱 ${sp.name} →<br><b>${nextSpear.name}</b><br>捕るはやさ ${(nextSpear.power / sp.power).toFixed(1)}倍`
+        + (catches ? `<br>捕れるようになる: ${catches}` : '')
+      : `🔱 <b>${sp.name}</b><br>最強です！`;
+    buyButton('upspear', nextSpear);
+
     const rank = M.RANKS[state.rank];
     const nextRank = M.RANKS[state.rank + 1];
     const newMeat = M.BLOCKS.find(b => b && b.tool === 'ranch' && b.level === state.rank + 1);
@@ -268,6 +509,33 @@
       : `📜 <b>${rank.name}</b><br>最高の級です！`;
     buyButton('exam', nextRank);
     if (nextRank && !$('exam').disabled) $('exam').textContent = `${yen(nextRank.cost)}で受検する`;
+
+    const farm = M.FARM_RANKS[state.farm];
+    const nextFarm = M.FARM_RANKS[state.farm + 1];
+    const newVeg = M.BLOCKS.find(b => b && b.tool === 'farm' && b.level === state.farm + 1);
+    $('farminfo').innerHTML = nextFarm
+      ? `🌱 ${farm.name} →<br><b>${nextFarm.name}</b><br>とれるようになる: ${newVeg.name}`
+      : `🌱 <b>${farm.name}</b><br>最高の級です！`;
+    buyButton('farmexam', nextFarm);
+    if (nextFarm && !$('farmexam').disabled) $('farmexam').textContent = `${yen(nextFarm.cost)}で受検する`;
+
+    const fr = M.FRUIT_RANKS[state.fruit];
+    const nextFr = M.FRUIT_RANKS[state.fruit + 1];
+    const newFruit = M.BLOCKS.filter(b => b && b.fruit && b.level === state.fruit + 1).map(b => b.name).join('・');
+    $('fruitinfo').innerHTML = nextFr
+      ? `🍒 ${fr.name} →<br><b>${nextFr.name}</b><br>とれるようになる: ${newFruit}`
+      : `🍒 <b>${fr.name}</b><br>最高の級です！`;
+    buyButton('fruitexam', nextFr);
+    if (nextFr && !$('fruitexam').disabled) $('fruitexam').textContent = `${yen(nextFr.cost)}で受検する`;
+
+    const mr = M.MUSH_RANKS[state.mush];
+    const nextMr = M.MUSH_RANKS[state.mush + 1];
+    const newMush = M.BLOCKS.find(b => b && b.mush && b.level === state.mush + 1);
+    $('mushinfo').innerHTML = nextMr
+      ? `🍄 ${mr.name} →<br><b>${nextMr.name}</b><br>とれるようになる: ${newMush.name}`
+      : `🍄 <b>${mr.name}</b><br>最高の級です！`;
+    buyButton('mushexam', nextMr);
+    if (nextMr && !$('mushexam').disabled) $('mushexam').textContent = `${yen(nextMr.cost)}で受検する`;
 
     const bag = M.BAGS[state.pack];
     const nextBag = M.BAGS[state.pack + 1];
@@ -301,10 +569,38 @@
     save();
     renderShop();
   };
+  $('upspear').onclick = () => {
+    if (!M.upgradeSpear(state)) return;
+    window.TKSound?.play('levelup');
+    say(`${M.SPEARS[state.spear].name}になった！`);
+    save();
+    renderShop();
+  };
   $('exam').onclick = () => {
     if (!M.takeExam(state)) return;
     window.TKSound?.play('levelup');
     say(`${M.RANKS[state.rank].name}に合格！`);
+    save();
+    renderShop();
+  };
+  $('farmexam').onclick = () => {
+    if (!M.takeFarmExam(state)) return;
+    window.TKSound?.play('levelup');
+    say(`${M.FARM_RANKS[state.farm].name}に合格！`);
+    save();
+    renderShop();
+  };
+  $('fruitexam').onclick = () => {
+    if (!M.takeFruitExam(state)) return;
+    window.TKSound?.play('levelup');
+    say(`${M.FRUIT_RANKS[state.fruit].name}に合格！`);
+    save();
+    renderShop();
+  };
+  $('mushexam').onclick = () => {
+    if (!M.takeMushExam(state)) return;
+    window.TKSound?.play('levelup');
+    say(`${M.MUSH_RANKS[state.mush].name}に合格！`);
     save();
     renderShop();
   };
@@ -351,7 +647,34 @@
   }
   $('toranch').onclick = goRanch;
 
-  // つかまえた生きものは、30秒で同じ場所にもどる（体と重なるときは、もう少し待つ）
+  function goFarm() {
+    if (shopOpen) return;
+    Object.assign(body, M.FARM.gate, { vy: 0 });
+    yaw = Math.PI / 2;
+    pitch = -0.2;
+    say('畑についた！');
+  }
+  $('tofarm').onclick = goFarm;
+
+  function goPond() {
+    if (shopOpen) return;
+    Object.assign(body, M.POND.gate, { vy: 0 });
+    yaw = 0;
+    pitch = -0.35;
+    say('池についた！');
+  }
+  $('topond').onclick = goPond;
+
+  function goOrchard() {
+    if (shopOpen) return;
+    Object.assign(body, M.ORCHARD.gate, { vy: 0 });
+    yaw = Math.PI;
+    pitch = 0;
+    say('果樹園についた！');
+  }
+  $('toorchard').onclick = goOrchard;
+
+  // つかまえた生きものや、とった野菜は、30秒で同じ場所にもどる（体と重なるときは、もう少し待つ）
   function comeBack(cave, x, y, z, id) {
     setTimeout(() => {
       if (world !== cave || M.get(world, x, y, z)) return;
@@ -390,11 +713,19 @@
 
   window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') { goRanch(); return; }
+    if (e.code === 'KeyF') { goFarm(); return; }
+    if (e.code === 'KeyG') { goPond(); return; }
+    if (e.code === 'KeyH') { goOrchard(); return; }
     if (e.code === 'KeyE') { if (!$('start').hidden) return; if (shopOpen) $('close').onclick(); else openShop(); return; }
+    // 前に押したボタン（牧場へ など）が、Enterでもう一度押されないようにする
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !shopOpen) e.preventDefault();
     keys[e.code] = true;
-    if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+    if (['Space', 'Slash', 'IntlRo'].includes(e.code) || e.code.startsWith('Arrow')) e.preventDefault();
   });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space' && !shopOpen) e.preventDefault();
+    keys[e.code] = false;
+  });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; digging = false; });
 
   // マウス: クリックで視点を固定。固定できないときは、ドラッグで見回す
@@ -427,7 +758,7 @@
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); on(); });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(type, off);
   }
-  for (const [id, code] of [['up', 'KeyW'], ['left', 'KeyA'], ['down', 'KeyS'], ['right', 'KeyD'], ['jump', 'Space']]) {
+  for (const [id, code] of [['up', 'KeyW'], ['left', 'KeyA'], ['down', 'KeyS'], ['right', 'KeyD'], ['jump', 'Slash']]) {
     hold(id, () => { keys[code] = true; }, () => { keys[code] = false; });
   }
   hold('dig', () => { digging = true; }, () => { digging = false; });
@@ -445,10 +776,11 @@
   function step(dt) {
     const forward = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-    const speed = 4.5 / (Math.hypot(forward, side) || 1);
+    // 右シフトの隣の「ろ」を押している間はダッシュ
+    const speed = (keys.IntlRo ? 8 : 4.5) / (Math.hypot(forward, side) || 1);
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
-    M.move(world, body, (-sin * forward + cos * side) * speed, (-cos * forward - sin * side) * speed, keys.Space, dt);
+    M.move(world, body, (-sin * forward + cos * side) * speed, (-cos * forward - sin * side) * speed, keys.Slash, dt);
 
     const eye = { x: body.x, y: body.y + EYE, z: body.z };
     const dir = { x: -sin * Math.cos(pitch), y: Math.sin(pitch), z: -cos * Math.cos(pitch) };
@@ -474,7 +806,7 @@
         if (progress >= 1) {
           M.set(world, hit.x, hit.y, hit.z, 0);
           M.collect(state, hit.id);
-          if (block.animal) comeBack(world, hit.x, hit.y, hit.z, hit.id);
+          if (isShape(block)) comeBack(world, hit.x, hit.y, hit.z, hit.id);
           if (block.price > 1) { window.TKSound?.play('coin'); say(`${block.name}を手に入れた！`); }
           progress = 0;
           target = null;
@@ -489,6 +821,10 @@
     outline.visible = !!hit;
     if (hit) outline.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
 
+    showOrder();
+    spear.visible = !!hit && !!M.BLOCKS[hit.id].fish;
+    // 長押し中は、突く動きをする
+    spear.position.set(0.22, -0.2, -0.6 - (digging ? Math.abs(Math.sin(performance.now() / 90)) * 0.25 : 0));
     camera.position.set(eye.x, eye.y, eye.z);
     camera.rotation.set(pitch, yaw, 0);
     lamp.position.copy(camera.position);
@@ -514,5 +850,6 @@
   resize();
   rebuild();
   hud();
+  showOrder();
   requestAnimationFrame(frame);
 })();

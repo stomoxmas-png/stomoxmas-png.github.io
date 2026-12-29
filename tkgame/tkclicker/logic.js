@@ -24,8 +24,8 @@
   const fresh = () => ({ yen: 0, level: 0, cursors: 0, owned: {}, levels: {}, wait: 0, fever: 0 });
   const boost = s => (s.fever > 0 ? FEVER.power : 1);
 
-  // ボタンを1回押すともらえる円（強化1回で+1円）
-  const perPress = s => (s.level + 1) * boost(s);
+  // ボタンを1回押すともらえる円は Lv×5円（level がそのまま Lv）。Lv0（最初）だけは、かせげるように1円
+  const perPress = s => (s.level ? s.level * 5 : 1) * boost(s);
   // カーソル1つは、1秒に1回ボタンを押す
   const owned = (s, id) => s.owned[id] || 0;
   // 施設のLvは1から。1個あたりの円が Lv 倍になる（カーソルは id が 'cursor'）

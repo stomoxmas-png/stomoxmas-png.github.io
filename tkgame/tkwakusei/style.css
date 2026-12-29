@@ -106,3 +106,14 @@ body.playing .startbtn { display: none; } /* あそんでいるあいだは、�
 .shapebtn:disabled { opacity: 0.3; cursor: not-allowed; }
 .shapebtn:hover { border-color: var(--cyan); }
 .shapebtn.on { background: var(--cyan); border-color: var(--cyan); color: #0b1026; }
+
+/* ===== ボタンを押しやすくする ===== */
+.shape-btns { gap: 10px; }
+.shapebtn { min-height: 48px; }
+.startbtn { min-height: 70px; font-size: 24px; }
+.btn.sub { min-height: 48px; }
+/* せまい画面: スタートのボタンを、いつも画面の下に出す */
+@media (max-width: 980px) {
+  body.setup { padding-bottom: 140px; }
+  body.setup .startbtn:not(.hidden) { position: fixed; left: 12px; right: 12px; bottom: 44px; width: auto; z-index: 10; background: #6d2368; }
+}

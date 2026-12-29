@@ -90,7 +90,7 @@ canvas {
 }
 .help { max-width: 960px; margin: 14px 0 0; color: #b9c2e8; font-size: 14px; line-height: 1.8; text-align: center; }
 
-/* スマホ用スティック（タッチできる画面だけに出す。body に touch クラスが付く） */
+/* スマホ用の矢印ボタン（タッチできる画面だけに出す。body に touch クラスが付く） */
 .pad { /* ゲーム画面の左下の角（右下にも切りかえられる）。プレイ中だけ出す */
   display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
   justify-content: space-between; align-items: flex-end; padding: 0 8px 8px;
@@ -98,19 +98,20 @@ canvas {
 }
 .pad.right { flex-direction: row-reverse; }
 body.touch.playing .pad { display: flex; }
-.pad .stick, .pad .transform { pointer-events: auto; }
+.pad .arrows, .pad .transform { pointer-events: auto; }
 .stickrow { display: none; }
 body.touch .stickrow { display: flex; }
-.stick {
-  position: relative; width: clamp(88px, 24%, 150px); aspect-ratio: 1; border-radius: 50%; /* ゲーム画面の大きさに合わせて小さくなる */
-  background: rgba(11, 16, 38, 0.35); border: 2px solid rgba(56, 232, 255, 0.45);
-  touch-action: none; /* スティックを動かしても、画面がスクロールしない */
+.arrows { display: grid; grid-template-columns: repeat(3, clamp(40px, 12vw, 56px)); grid-auto-rows: clamp(40px, 12vw, 56px); gap: 4px; }
+.arrows button {
+  appearance: none; padding: 0; border: 2px solid rgba(56, 232, 255, 0.6); border-radius: 10px;
+  background: rgba(11, 16, 38, 0.55); color: #fff; font: inherit; font-size: 18px;
+  touch-action: none; -webkit-touch-callout: none; /* 長押ししても、スクロールやメニューが出ない */
 }
-.knob {
-  position: absolute; left: 29%; top: 29%; width: 42%; height: 42%;
-  border-radius: 50%; background: rgba(56, 232, 255, 0.55); border: 2px solid var(--cyan);
-  pointer-events: none;
-}
+.arrows button:active { background: rgba(56, 232, 255, 0.55); }
+#btn-up { grid-column: 2; }
+#btn-left { grid-column: 1; grid-row: 2; }
+#btn-down { grid-column: 2; grid-row: 2; }
+#btn-right { grid-column: 3; grid-row: 2; }
 .transform { padding: 12px 18px; font-size: 16px; }
 
 /* スマホ・タブレット（幅900px以下）: 設定画面を、画面いっぱいに広げる（ゲーム画面の中だとせまくて切れるので） */
@@ -136,3 +137,11 @@ body.wide.playing .timer { font-size: 20px; min-width: 64px; padding: 0 10px; }
 body.wide.playing .chip { padding: 1px 8px; font-size: 13px; }
 body.wide.playing .role { margin-top: 2px; min-height: 0; font-size: 14px; }
 body.wide.playing .stage { margin-top: 2px; }
+
+/* ===== ボタンを押しやすくする ===== */
+.modes { gap: 10px; }
+.mode, .pcount, .onicount, .touchn, .zonen, .potionn, .sidebtn, .first, .rule { min-height: 44px; min-width: 64px; }
+.rules .rule { min-width: 0; }
+.btn { min-height: 56px; min-width: 200px; }
+.arrows { grid-template-columns: repeat(3, clamp(52px, 16vw, 68px)); grid-auto-rows: clamp(52px, 16vw, 68px); gap: 6px; }
+.transform { min-height: 64px; min-width: 110px; }

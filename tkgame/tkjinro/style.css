@@ -88,3 +88,8 @@ body {
 .sheet .back-chip { margin-top: 16px; }
 .tap { width: 100%; padding: 36px; user-select: none; touch-action: manipulation; }
 .answer { width: 120px; margin: 0 8px 8px 0; padding: 8px; font: inherit; font-size: 24px; text-align: center; border-radius: 10px; border: 2px solid var(--cyan); }
+
+/* ===== ボタンを押しやすくする ===== */
+.choices { gap: 10px; }
+.chip { min-height: 48px; min-width: 84px; padding: 10px 20px; font-size: 16px; }
+.btn { min-height: 56px; min-width: 180px; font-size: 20px; }
