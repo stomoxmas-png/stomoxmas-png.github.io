@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TKシーサバイバー</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>TKシーサバイバー</h1>
+    <p id="day"></p>
+  </header>
+
+  <div id="gauges">
+    <label>❤️ 体力<meter id="hp" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>🍖 おなか<meter id="food" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>💧 水分<meter id="water" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+  </div>
+  <p id="bag"></p>
+  <p id="meals"></p>
+
+  <div id="stage">
+  <p id="message" aria-live="polite"></p>
+  <div id="board">
+    <canvas id="view" width="720" height="720"></canvas>
+    <div id="cover">
+      <h2 id="title">いかだで10日生き残れ</h2>
+      <p id="text">流れてくる物をタップすると、フックで引き寄せます。<br>魚を釣って、グリルで焼いて食べよう。<br>焼き魚は1分でくさる。燻製は90秒かかるけど5分もつ。水は浄水器で作ります。<br>体力はどんどんへる（夜は1.5倍）。葉っぱのベッドで回復。<br>サメが来たら、サメを何回もタップして追い払います。</p>
+      <p id="best"></p>
+      <button type="button" id="start">スタート</button>
+    </div>
+  </div>
+  </div>
+
+  <div id="acts">
+    <button type="button" id="fish" data-silent="1"></button>
+    <button type="button" id="eat"></button>
+    <button type="button" id="drink"></button>
+    <button type="button" id="cook"></button>
+    <button type="button" id="smoke"></button>
+    <button type="button" id="sleep"></button>
+  </div>
+  <div id="builds">
+    <button type="button" id="expand"></button>
+    <button type="button" id="net"></button>
+    <button type="button" id="purifier"></button>
+    <button type="button" id="grill"></button>
+    <button type="button" id="smoker"></button>
+    <button type="button" id="bed"></button>
+    <button type="button" id="house"></button>
+    <button type="button" id="spear"></button>
+    <button type="button" id="rod"></button>
+  </div>
+
+  <script src="../sound.js" data-bgm="lounge"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
