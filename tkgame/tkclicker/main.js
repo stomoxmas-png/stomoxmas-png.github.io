@@ -36,6 +36,7 @@
   });
 
   function render() {
+    document.body.classList.toggle('fever', state.fever > 0); // フィーバー中だけ、背景が金になる
     for (const { f, id, title, add, up } of rows) {
       const name = f ? C.facilityName(state, f) : C.cursorName(state);
       const rate = f ? C.facilityRate(state, f) : C.cursorRate(state);

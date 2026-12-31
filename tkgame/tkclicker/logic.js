@@ -1,7 +1,7 @@
 // ウルトラクリッカーの計算。画面に触らないので Node でも動く
 (function (root) {
-  // 1分ごとに10%でフィーバー。30秒間、もらえる円が2倍
-  const FEVER = { every: 60, chance: 0.1, seconds: 30, power: 2 };
+  // 1分ごとに10%でフィーバー。30秒間、もらえる円が3倍
+  const FEVER = { every: 60, chance: 0.1, seconds: 30, power: 3 };
 
   // カーソル以外の施設。[id, 名前, 最初の値段, 1秒あたりの円, 第二形態の名前]
   const FACILITIES = [
@@ -24,8 +24,9 @@
   const fresh = () => ({ yen: 0, level: 0, cursors: 0, owned: {}, levels: {}, wait: 0, fever: 0 });
   const boost = s => (s.fever > 0 ? FEVER.power : 1);
 
-  // ボタンを1回押すともらえる円は Lv×5円（level がそのまま Lv）。Lv0（最初）だけは、かせげるように1円
-  const perPress = s => (s.level ? s.level * 5 : 1) * boost(s);
+  // ボタンを1回押すともらえる円（level がそのまま Lv）。Lv10 までは表のとおりで、その先は Lv×100円
+  const PRESS_YEN = [1, 5, 10, 30, 50, 100, 300, 500, 650, 800, 1000];
+  const perPress = s => (PRESS_YEN[s.level] ?? s.level * 100) * boost(s);
   // カーソル1つは、1秒に1回ボタンを押す
   const owned = (s, id) => s.owned[id] || 0;
   // 施設のLvは1から。1個あたりの円が Lv 倍になる（カーソルは id が 'cursor'）

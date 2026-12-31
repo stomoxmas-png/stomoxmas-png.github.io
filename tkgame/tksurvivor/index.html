@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TKサバイバー</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<style>
+:root {
+  --bg-1: #0b1026;
+  --bg-2: #1a1446;
+  --cyan: #38e8ff;
+  --magenta: #ff4fd8;
+  --font: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px 40px;
+  background: radial-gradient(ellipse at 50% 0%, var(--bg-2), var(--bg-1) 70%) fixed;
+  color: #fff;
+  font-family: var(--font);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 8vw, 56px);
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(56, 232, 255, 0.6), 0 0 40px rgba(255, 79, 216, 0.35);
+}
+.lead { margin: 10px 0 40px; color: #b9c2e8; }
+.games {
+  width: 100%;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 22px;
+  border: 2px solid rgba(56, 232, 255, 0.35);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.card:hover, .card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--magenta);
+  box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
+  outline: none;
+}
+.icon { font-size: 48px; line-height: 1; }
+.name { font-size: 22px; font-weight: 700; }
+.desc { margin: 0; color: #b9c2e8; font-size: 14px; line-height: 1.6; flex: 1; }
+.tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 232, 255, 0.15);
+  color: var(--cyan);
+  font-size: 12px;
+}
+/* パソコン用のゲームは目立たせる */
+.tag.pc {
+  padding: 5px 12px;
+  background: var(--magenta);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+/* タッチ端末（スマホ・タブレット）で開いたときの注意 */
+.pc-note { display: none; margin: 0; color: #ffd0f3; font-size: 12px; line-height: 1.5; }
+@media (pointer: coarse) {
+  .card.pc-only { opacity: 0.75; }
+  .card.pc-only .pc-note { display: block; }
+}
+</style>
+</head>
+<body>
+  <h1>TKサバイバー</h1>
+  <p class="lead">生き残る場所をえらんでね</p>
+
+  <main class="games">
+    <a class="card" href="../tksea/index.html">
+      <span class="icon">🦈</span>
+      <span class="name">TKシーサバイバー</span>
+      <p class="desc">海のいかだで生き残ろう。流れてくる材料を集めていかだを広げ、魚を釣って、サメを追い払う。</p>
+      <span class="tag">スマホOK</span>
+    </a>
+    <a class="card" href="../tkwhite/index.html">
+      <span class="icon">❄️</span>
+      <span class="name">TKホワイトサバイバー</span>
+      <p class="desc">雪原で生き残ろう。木と石を集め、たき火であたたまり、オオカミを追い払う。</p>
+      <span class="tag">スマホOK</span>
+    </a>
+    <a class="card" href="../tkmountain/index.html">
+      <span class="icon">⛰️</span>
+      <span class="name">TKマウンテンサバイバー</span>
+      <p class="desc">山で生き残ろう。高さを移りながら、寒さと熊にそなえる。</p>
+      <span class="tag">スマホOK</span>
+    </a>
+  </main>
+  <p class="lead"><a href="../index.html" style="color:#fff">← TKゲーム</a></p>
+</body>
+</html>

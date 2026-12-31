@@ -11,7 +11,7 @@
 </head>
 <body>
   <header>
-    <a href="../index.html">← TKゲーム</a>
+    <a href="../tksurvivor/index.html">← TKサバイバー</a>
     <h1>TKシーサバイバー</h1>
     <p id="day"></p>
   </header>
@@ -26,11 +26,17 @@
 
   <div id="stage">
   <p id="message" aria-live="polite"></p>
+  <div id="pages" hidden>
+    <button type="button" id="p0"></button>
+    <button type="button" id="p1"></button>
+    <button type="button" id="p2"></button>
+    <button type="button" id="p3"></button>
+  </div>
   <div id="board">
     <canvas id="view" width="720" height="720"></canvas>
     <div id="cover">
-      <h2 id="title">いかだで10日生き残れ</h2>
-      <p id="text">流れてくる物をタップすると、フックで引き寄せます。<br>魚を釣って、グリルで焼いて食べよう。<br>焼き魚は1分でくさる。燻製は90秒かかるけど5分もつ。水は浄水器で作ります。<br>体力はどんどんへる（夜は1.5倍）。葉っぱのベッドで回復。<br>サメが来たら、サメを何回もタップして追い払います。</p>
+      <h2 id="title">いかだで何日生き残れる？</h2>
+      <p id="text">流れてくる物をタップすると、フックで引き寄せます。<br>魚を釣って、グリルで焼いて食べよう。<br>焼き魚は1分でくさる。燻製は90秒かかるけど5分もつ。水は浄水器で作ります。<br>体力はどんどんへる（夜は1.5倍）。葉っぱのベッドで回復。寝ている間は、仲間2人が釣りとゴミ拾い（焼き魚と水がいる）。<br>サメが来たら、サメを何回もタップして追い払います。</p>
       <p id="best"></p>
       <button type="button" id="start">スタート</button>
     </div>
@@ -53,9 +59,12 @@
     <button type="button" id="smoker"></button>
     <button type="button" id="bed"></button>
     <button type="button" id="house"></button>
+    <button type="button" id="engine"></button>
     <button type="button" id="spear"></button>
     <button type="button" id="rod"></button>
   </div>
+
+  <button type="button" id="erase">最初からやり直す</button>
 
   <script src="../sound.js" data-bgm="lounge"></script>
   <script src="logic.js"></script>

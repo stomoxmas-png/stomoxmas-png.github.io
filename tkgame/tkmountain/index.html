@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TKマウンテンサバイバー</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../tksurvivor/index.html">← TKサバイバー</a>
+    <h1>TKマウンテンサバイバー</h1>
+    <p id="day"></p>
+  </header>
+  <div id="gauges">
+    <label>❤️ 体力<meter id="hp" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>🍖 おなか<meter id="food" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>💧 水分<meter id="water" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>🔥 あたたかさ<meter id="warm" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+  </div>
+  <p id="bag"></p>
+  <p id="meals"></p>
+  <p id="message" aria-live="polite"></p>
+  <div id="alts">
+    <button type="button" id="alt0"></button>
+    <button type="button" id="alt1"></button>
+    <button type="button" id="alt2"></button>
+  </div>
+  <div id="board">
+    <canvas id="view" width="700" height="700"></canvas>
+    <div id="cover">
+      <h2 id="title">山で何日生き残れる？</h2>
+      <p>木・岩・うさぎをタップすると、歩いて取りに行きます。<br>水は浄水器で作る。<br>池をタップして、「！」が出たらもう一度タップで魚が釣れます。<br>低い所は寒くないが熊が多い。高い所は寒いが熊が少ない。<br>高さを移ると体力がへります。<br>寒い時は、たき火のそばへ。熊は何回もタップして追い払おう。</p>
+      <p id="best"></p>
+      <button type="button" id="start">スタート</button>
+    </div>
+  </div>
+  <div id="acts">
+    <button type="button" id="fire"></button>
+    <button type="button" id="cook"></button>
+    <button type="button" id="cookfish"></button>
+    <button type="button" id="smoke"></button>
+    <button type="button" id="eat"></button>
+    <button type="button" id="drink"></button>
+  </div>
+  <div id="builds">
+    <button type="button" id="tent"></button>
+    <button type="button" id="axe"></button>
+    <button type="button" id="spear"></button>
+    <button type="button" id="smoker"></button>
+    <button type="button" id="purifier"></button>
+    <button type="button" id="mate"></button>
+  </div>
+  <button type="button" id="erase">最初からやり直す</button>
+  <script src="../sound.js" data-bgm="village"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
