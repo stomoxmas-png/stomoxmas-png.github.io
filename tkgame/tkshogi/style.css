@@ -1,0 +1,17 @@
+#board { gap: 1px; padding: 2px; background: #5a3d14; }
+#board .cell { background: #e8c079; }
+#board .cell.last { background: #f4a96a; }
+#board .cell.picked { background: #7fd6e6; }
+#board .cell.target::before { content: ""; position: absolute; inset: 0; background: rgba(56, 160, 255, .4); z-index: 1; }
+.koma {
+  display: flex; align-items: center; justify-content: center; width: 86%; height: 92%; padding-top: 8%;
+  background: #fbe6b5; color: #1b1205; font-weight: 700; font-size: 6.5cqw;
+  clip-path: polygon(50% 0, 87% 18%, 100% 100%, 0 100%, 13% 18%);
+}
+#board.mini .koma { font-size: 11cqw; }
+.koma.turned { transform: rotate(180deg); }
+.koma.promoted { color: #c4122f; }
+#hand-top, #hand-bottom { align-items: center; min-height: 48px; }
+#hand-top .label, #hand-bottom .label { font-size: 12px; color: #ffd0f3; }
+button.hand { min-width: 56px; font-weight: 700; font-size: 18px; }
+button.hand:disabled { opacity: .55; cursor: default; }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>オセロ</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../tkboard/index.html">← TK板ゲーム</a>
+    <h1>オセロ</h1>
+  </header>
+
+  <section id="setup">
+    <h2>ルール</h2>
+    <div id="rule" class="row"></div>
+    <div id="sizeOptions">
+      <h2>盤の大きさ</h2>
+      <div id="size" class="row"></div>
+    </div>
+    <h2>あそび方</h2>
+    <div id="mode" class="row"></div>
+    <div id="cpuOptions">
+      <h2>CPUのつよさ</h2>
+      <div id="level" class="row"></div>
+      <h2>あなたの石</h2>
+      <div id="color" class="row"></div>
+    </div>
+    <ul id="rules-normal">
+      <li>相手の石をはさむと、自分の色に返る。光っている場所に置ける</li>
+      <li>置ける場所がないときはパス。どちらも置けなくなったら、多いほうの勝ち</li>
+    </ul>
+    <ul id="rules-vector" hidden>
+      <li>置き方はふつうと同じ。ただし、挟んだ石はそのまま返らない</li>
+      <li>挟んだ石を<b>1つだけ</b>えらび、となりの空きマス（8方向）へ動かしてから裏返す</li>
+      <li>動かした石でまた挟んだら、同じことを続ける（連鎖。途中でやめられない）</li>
+      <li><b>拠点</b>は5つ。内がわの四隅の◎と、まん中の4マス（多いほうが1点）</li>
+      <li>4点とったらその場で勝ち。内がわ（外周の灰色以外）が埋まるか、2人ともパスでも終わり</li>
+      <li>終わったら、拠点の点 → 内がわの石の数 → 全部の石の数の順でくらべる</li>
+    </ul>
+    <ul id="rules-quantum" hidden>
+      <li>盤は7×7。コマは2人で共通で、番ごとに<b>黒・白・量子</b>のどれかを置く（パスなし）</li>
+      <li>置けるのは、置くコマと同じ色で挟める場所だけ。挟んだコマは全部裏返る</li>
+      <li>黒コマ・白コマの<b>裏は灰</b>。灰のコマの下の色は見えないので、覚えておこう。量子コマは両面とも灰</li>
+      <li>盤が埋まるか、置ける場所がなくなったら終わり。自分の色が多いほうの勝ち</li>
+      <li>盤が灰だけになったら、最後に量子コマを置いた人の負け</li>
+    </ul>
+    <button id="start" class="big">スタート</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="row"><div id="black" class="score"></div><div id="white" class="score"></div></div>
+    <p id="message" aria-live="polite"></p>
+    <div id="pieces" class="row"></div>
+    <div id="board"></div>
+    <div class="row"><button id="quit">やめる</button></div>
+  </section>
+
+  <div id="modal" hidden>
+    <div class="box">
+      <h2 id="modal-title"></h2>
+      <p id="modal-score"></p>
+      <div class="row">
+        <button id="again" class="on">もう一度</button>
+        <button id="back">せっていにもどる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../sound.js" data-bgm="lounge"></script>
+  <script src="logic.js"></script>
+  <script src="logicVector.js"></script>
+  <script src="logicQuantum.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

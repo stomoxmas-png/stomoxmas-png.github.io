@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TKゾンビサバイバー</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../tksurvivor/index.html">← TKサバイバー</a>
+    <h1>TKゾンビサバイバー</h1>
+    <p id="day"></p>
+  </header>
+  <div id="gauges">
+    <label>❤️ 体力<meter id="hp" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>🥫 おなか<meter id="food" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>💧 水分<meter id="water" min="0" max="100" low="30" high="60" optimum="100"></meter></label>
+    <label>🦠 感染<meter id="infect" min="0" max="100" low="40" high="70" optimum="0"></meter></label>
+  </div>
+  <p id="bag"></p>
+  <p id="base"></p>
+  <p id="message" aria-live="polite"></p>
+  <div id="board">
+    <canvas id="view" width="700" height="700"></canvas>
+    <div id="cover">
+      <h2 id="title">ゾンビの町で何日生き残れる？</h2>
+      <p>物をタップすると、歩いて取りに行きます。<br>ゾンビはタップして攻撃。2マス以内でとどきます（銃はどこでも）。<br>黄色い家のまわりは、さくがあるうちは入られません。<br>かまれると感染がたまり、いっぱいになると終わり。薬で下げよう。<br>夜はゾンビがふえ、5日ごとに大群が来ます。</p>
+      <p id="best"></p>
+      <button type="button" id="start">スタート</button>
+    </div>
+  </div>
+  <div id="acts">
+    <button type="button" id="eat"></button>
+    <button type="button" id="drink"></button>
+    <button type="button" id="heal"></button>
+  </div>
+  <div id="builds">
+    <button type="button" id="fence"></button>
+    <button type="button" id="wall"></button>
+    <button type="button" id="bat"></button>
+    <button type="button" id="gun"></button>
+    <button type="button" id="ammo"></button>
+    <button type="button" id="bed"></button>
+    <button type="button" id="mate"></button>
+  </div>
+  <button type="button" id="erase">最初からやり直す</button>
+  <script src="../sound.js" data-bgm="night"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

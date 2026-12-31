@@ -1,0 +1,59 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 720px; padding: 8px 8px 44px; background: #2a130d; color: #fff; min-height: 100vh; transition: background-color .6s; font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; text-align: center; }
+p, h1, h2 { margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+header a { color: #fff; font-size: 13px; }
+h1 { font-size: 17px; color: #ffb347; }
+h2 { margin: 14px 0 6px; font-size: 14px; }
+#money { font-weight: 700; font-size: 16px; }
+#day { font-size: 13px; color: #ffd9b0; }
+#message { min-height: 22px; color: #ffe066; font-weight: 700; font-size: 14px; }
+#forecast, #status { margin: 4px 0 8px; font-weight: 700; }
+button { font: inherit; font-size: 13px; font-weight: 700; min-height: 52px; padding: 6px; border: 3px solid transparent; border-radius: 12px; background: #fff0dc; color: #3a1a10; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; white-space: pre-line; line-height: 1.35; }
+button:disabled { background: rgba(255, 255, 255, .12); color: #c9ab9a; cursor: default; }
+button.on { background: #ffb347; border-color: #fff; }
+.big { display: block; min-width: 220px; min-height: 60px; margin: 14px auto; font-size: 20px; background: #ff6b4a; color: #fff; }
+.row { display: flex; justify-content: center; gap: 8px; }
+.row button { min-width: 90px; }
+#goods, #upgrades, #cooks { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); }
+.good { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 2px solid rgba(255, 179, 71, .5); border-radius: 12px; font-size: 12px; }
+.good b { font-size: 15px; }
+#customers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 188px; align-content: start; }
+.customer { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-size: 12px; }
+.face { font-size: 28px; }
+meter { display: block; width: 100%; height: 10px; }
+#grills { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.grill { min-height: 92px; }
+.grill.cooking:disabled { background: #5a2d1a; color: #fff; }
+.grill.ready { background: #b9ffb0; border-color: #2f9e44; }
+.grill.burnt { background: #555; color: #fff; }
+.cook { min-height: 64px; }
+.help { color: #d9bfae; font-size: 12px; line-height: 1.7; }
+#erase { margin-top: 10px; min-height: 36px; padding: 4px 14px; background: rgba(255, 255, 255, .12); color: #fff; }
+
+/* 季節で背景の色が変わる */
+body.spring { background: #3d1a2b; }
+body.summer { background: #0d2c45; }
+body.autumn { background: #3a1d0a; }
+body.winter { background: #16203a; }
+
+/* お祭りの背景: 上に提灯、空に花火、足もとに神社と屋台。色は季節のまま */
+body { padding-top: 62px; padding-bottom: 170px; }
+html::before, body::before, body::after { content: ''; position: fixed; left: 0; right: 0; pointer-events: none; }
+html::before { top: 60px; height: 280px; z-index: -1; background: url(fireworks.svg) center top / 600px auto repeat-x; opacity: .35; animation: hanabi 4s ease-in-out infinite; }
+body::before { top: 0; height: 58px; z-index: -1; background: url(lanterns.svg) center top repeat-x; }
+body::after { bottom: 0; height: 200px; z-index: -1; background: url(jinja-summer.svg) center bottom / auto 200px repeat-x; opacity: .7; }
+@keyframes hanabi { 0%, 100% { opacity: .15; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { html::before { animation: none; } }
+
+/* 足もとの神社は季節で変わる。春・秋・冬は花火のかわりに花びら・もみじ・雪がふる */
+html:has(body.spring)::before, html:has(body.autumn)::before, html:has(body.winter)::before { top: 0; bottom: 0; height: auto; background-position: 0 0; background-size: 300px 300px; background-repeat: repeat; opacity: .55; animation: furu 14s linear infinite; }
+html:has(body.spring)::before { background-image: url(fall-spring.svg); }
+html:has(body.autumn)::before { background-image: url(fall-autumn.svg); }
+html:has(body.winter)::before { background-image: url(fall-winter.svg); }
+body.spring::after { background-image: url(jinja-spring.svg); }
+body.autumn::after { background-image: url(jinja-autumn.svg); }
+body.winter::after { background-image: url(jinja-winter.svg); }
+@keyframes furu { from { background-position: 0 0; } to { background-position: 0 300px; } }
+@media (prefers-reduced-motion: reduce) { html::before { animation: none !important; } }
