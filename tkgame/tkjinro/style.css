@@ -93,3 +93,7 @@ body {
 .choices { gap: 10px; }
 .chip { min-height: 48px; min-width: 84px; padding: 10px 20px; font-size: 16px; }
 .btn { min-height: 56px; min-width: 180px; font-size: 20px; }
+
+/* 人狼とワードウルフの切りかえ */
+.tabs { margin-bottom: 14px; }
+.tabs a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

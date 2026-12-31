@@ -1,0 +1,16 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 560px; padding: 8px 8px 44px; background: #0b1026; color: #fff; text-align: center; font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; }
+p, h1 { margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+header a { color: #fff; font-size: 13px; }
+h1 { font-size: 18px; color: #6bd6ff; }
+.row { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
+button { font: inherit; font-size: 14px; font-weight: 700; flex: 1; max-width: 160px; min-height: 44px; border: 3px solid transparent; border-radius: 12px; background: #dfe6ff; color: #101738; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button.on { background: #ffb347; border-color: #fff; }
+button:disabled { opacity: .4; cursor: default; }
+#time { font-weight: 700; font-size: 18px; }
+#best, #left { font-size: 13px; color: #b9c4f5; min-height: 18px; }
+#message { min-height: 22px; font-weight: 700; color: #ffe066; }
+canvas { display: block; width: min(100%, 520px, 60vh); aspect-ratio: 1; margin: 0 auto; touch-action: none; }
+.help { margin-top: 8px; font-size: 12px; line-height: 1.7; color: #b9c4f5; }

@@ -1,13 +1,19 @@
 (function () {
   const T = window.Trump;
   const C = window.Casino;
+  const Table = window.TrumpTable;
   const $ = id => document.getElementById(id);
   const CPU_WAIT = 900;
   const STORE = 'tklastone-trump';
-  const GAMES = [['sevens', '7並べ'], ['rich', '大富豪'], ['baba', 'ババ抜き'], ['jiji', 'じじぬき'], ['bj', 'ブラックジャック'], ['poker', 'ポーカー']];
+  const GAMES = [['sevens', '7並べ'], ['rich', '大富豪'], ['baba', 'ババ抜き'], ['jiji', 'じじぬき'], ['bj', 'ブラックジャック'], ['poker', 'ポーカー'],
+    ['speed', 'スピード'], ['memory', '神経衰弱'], ['tako', 'たこ焼き'], ['pig', '豚のしっぽ'], ['sol', 'ソリティア']];
+  // 人数のはば（ないものは2〜8人）。ポーカーは、カードが足りるように6人まで
+  const RANGE = { poker: [2, 6], speed: [2, 2], memory: [2, 6], tako: [2, 4], sol: [1, 1] };
+  const range = () => RANGE[settings.game] || [2, 8];
+  const players = () => Math.min(range()[1], Math.max(range()[0], settings.players));
   const OPTIONS = ['skip5', 'cut8', 'jback', 'stairs'];
 
-  const settings = { game: 'sevens', players: 4, skip5: true, cut8: true, jback: true, stairs: true };
+  const settings = { game: 'sevens', players: 4, skip5: true, cut8: true, jback: true, stairs: true, level: 'normal', draw: 1 };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE))); } catch (e) { /* 保存がなくても遊べる */ }
 
   let game = null;
@@ -52,12 +58,17 @@
       button(text, id === settings.game ? 'on' : '', () => {
         readOptions();
         settings.game = id;
-        // ポーカーは、カードが足りるように6人まで
-        if (id === 'poker') settings.players = Math.min(6, settings.players);
         renderSetup();
       })));
-    $('counts').replaceChildren(...(settings.game === 'poker' ? [2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8]).map(n =>
-      button(`${n}人`, n === settings.players ? 'on' : '', () => { readOptions(); settings.players = n; renderSetup(); })));
+    const [min, max] = range();
+    $('counts').replaceChildren(...Array.from({ length: max - min + 1 }, (_, k) => min + k).map(n =>
+      button(`${n}人`, n === players() ? 'on' : '', () => { readOptions(); settings.players = n; renderSetup(); })));
+    const choose = (id, key, list) => $(id).replaceChildren(...list.map(([value, text]) =>
+      button(text, settings[key] === value ? 'on' : '', () => { readOptions(); settings[key] = value; renderSetup(); })));
+    choose('levels', 'level', [['slow', 'ゆっくり'], ['normal', 'ふつう'], ['fast', 'はやい']]);
+    choose('draws', 'draw', [[1, '1枚ずつ'], [3, '3枚ずつ']]);
+    $('speedOptions').hidden = settings.game !== 'speed';
+    $('solOptions').hidden = settings.game !== 'sol';
     $('richOptions').hidden = settings.game !== 'rich';
     for (const [id] of GAMES) $(`rules-${id}`).hidden = id !== settings.game;
     for (const key of OPTIONS) $(key).checked = settings[key];
@@ -67,6 +78,7 @@
 
   function showSetup() {
     clearTimeout(timer);
+    Table.stop();
     game = null;
     window.TKSound?.bgm('cards');
     $('modal').hidden = true;
@@ -77,12 +89,23 @@
 
   function start() {
     clearTimeout(timer);
+    Table.stop();
     readOptions();
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* 保存できなくても遊べる */ }
-    const opt = { ...settings, players: settings.players, jiji: settings.game === 'jiji' };
+    const opt = { ...settings, players: players(), jiji: settings.game === 'jiji' };
     $('actions').replaceChildren();
     window.TKSound?.bgm(settings.game === 'bj' || settings.game === 'poker' ? 'lounge' : 'cards');
     window.TKSound?.play('draw');
+    if (Table.types.includes(settings.game)) {
+      game = null;
+      $('modal').hidden = true;
+      $('setup').hidden = true;
+      $('game').hidden = false;
+      $('play').hidden = true;
+      $('pass').hidden = true;
+      Table.start(settings.game, opt, parts);
+      return;
+    }
     if (settings.game === 'bj' || settings.game === 'poker') {
       game = settings.game === 'bj' ? C.createBlackjack(opt) : C.createPoker(opt);
       picked = [];
@@ -231,6 +254,17 @@
     $('modal-body').replaceChildren(...rows, button('もう一度', 'on', start), button('せっていにもどる', '', showSetup));
     $('modal').hidden = false;
   }
+
+  // trumpTable.js に渡す部品
+  const parts = {
+    el, button, cardEl, back, name, fill,
+    result(text, rows, won) {
+      window.TKSound?.play(won ? 'win' : 'lose');
+      $('modal-title').textContent = text;
+      $('modal-body').replaceChildren(...rows, button('もう一度', 'on', start), button('せっていにもどる', '', showSetup));
+      $('modal').hidden = false;
+    },
+  };
 
   // 大富豪の呼び名
   function title(rank) {

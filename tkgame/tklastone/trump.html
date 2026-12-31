@@ -21,6 +21,14 @@
     <div id="games" class="row"></div>
     <h2>人数（あなた＋CPU）</h2>
     <div id="counts" class="row"></div>
+    <div id="speedOptions" hidden>
+      <h2>CPUのはやさ</h2>
+      <div id="levels" class="row"></div>
+    </div>
+    <div id="solOptions" hidden>
+      <h2>山札のめくり方</h2>
+      <div id="draws" class="row"></div>
+    </div>
     <div id="richOptions" hidden>
       <h2>ルール</h2>
       <label><input type="checkbox" id="skip5"> 5回し（5を出すと5人飛ばす）</label>
@@ -59,6 +67,32 @@
       <li>参加料10。賭けは交換前が20ずつ、交換後が40ずつ（上げるのは3回まで）。ジョーカーなし</li>
       <li>チップ1000から。自分が0になるか、相手がみんな0になったら終わり</li>
     </ul>
+    <ul id="rules-speed" hidden>
+      <li>赤があなた、黒がCPU。場の4枚から、台札と<b>1つちがいの数字</b>を重ねる（KとAはつながる）</li>
+      <li>順番はなし。早い者勝ち。両方の台札に出せるときは、札を押してから台札を押す</li>
+      <li>おたがい出せなくなったら「せーの」で台札をめくる</li>
+      <li>手札を先になくした人の勝ち</li>
+    </ul>
+    <ul id="rules-memory" hidden>
+      <li>順番に2枚めくり、同じ数字ならもらえる。そろえたら続けてもう一度</li>
+      <li>いちばん多く取った人の勝ち。ジョーカーなし</li>
+    </ul>
+    <ul id="rules-tako" hidden>
+      <li>伏せた10枚を、A・2〜10の場所として2列に並べる</li>
+      <li>山札から1枚引き、その数字の場所に表で置いて、そこにあった札をめくる。置けるかぎり続ける</li>
+      <li>J・Q・Kか、もう表になっている数字が出たら、次の人の番</li>
+      <li>10か所を先に全部表にした人の勝ち。ジョーカーなし（3人以上はトランプ2組）</li>
+    </ul>
+    <ul id="rules-pig" hidden>
+      <li>トランプを伏せて輪に並べる。自分の番は、輪から1枚めくって場に出すか、手札から1枚出す</li>
+      <li>直前の札と<b>同じマーク</b>が出たら、場の札を全部引き取る</li>
+      <li>輪がなくなったとき、手札がいちばん少ない人の勝ち</li>
+    </ul>
+    <ul id="rules-sol" hidden>
+      <li>4つのマークを、AからKまで順に組札へ積めばクリア</li>
+      <li>場の列は、数字が1つ小さい、色ちがいの札を重ねる。空いた列にはKだけ置ける</li>
+      <li>札を押してから行き先を押す。同じ札を2回押すと組札へ</li>
+    </ul>
     <button id="start" class="big">スタート</button>
   </section>
 
@@ -85,6 +119,8 @@
   <script src="../sound.js" data-bgm="cards"></script>
   <script src="logicTrump.js"></script>
   <script src="logicCasino.js"></script>
+  <script src="logicTable.js"></script>
+  <script src="trumpTable.js"></script>
   <script src="trump.js"></script>
 </body>
 </html>

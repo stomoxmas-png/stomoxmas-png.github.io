@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TK工場</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>TK工場</h1>
+    <p id="money"></p>
+  </header>
+  <p id="rate"></p>
+  <p id="goal"></p>
+  <canvas id="view" width="700" height="700"></canvas>
+  <p id="message" aria-live="polite"></p>
+  <div id="tools">
+    <button type="button" id="belt"></button>
+    <button type="button" id="miner"></button>
+    <button type="button" id="furnace"></button>
+    <button type="button" id="assembler"></button>
+    <button type="button" id="seller"></button>
+    <button type="button" id="remove"></button>
+    <button type="button" id="turn"></button>
+  </div>
+  <div id="shop">
+    <button type="button" id="up-miner"></button>
+    <button type="button" id="up-furnace"></button>
+    <button type="button" id="up-price"></button>
+    <button type="button" id="expand"></button>
+  </div>
+  <ul>
+    <li>道具をえらんで、マスを押すと置ける。ベルトは<b>指でなぞる</b>と、なぞった向きにつながる</li>
+    <li>置いた物を同じ道具でもう一度押すと、向きが回る。黄色の三角が出口</li>
+    <li>炉は鉱石を板にする。組立機は「鉄板＋銅板＝部品」「部品＋鉄板＝ロボット」</li>
+    <li>こわすと、置いたお金はぜんぶもどる。進みぐあいは自動で保存（閉じている間は動かない）</li>
+  </ul>
+  <button type="button" id="erase">最初からやり直す</button>
+  <script src="../sound.js" data-bgm="money"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

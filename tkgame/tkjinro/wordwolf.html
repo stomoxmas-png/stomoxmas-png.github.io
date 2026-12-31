@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>ワードウルフ</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← もどる</a>
+    <h1>🐺 ワードウルフ</h1>
+    <span id="phase" class="phase"></span>
+  </header>
+
+  <section id="setup" class="setup">
+    <nav class="choices tabs"><a class="chip" href="index.html">人狼ゲーム</a><a class="chip on" href="wordwolf.html">ワードウルフ</a></nav>
+    <p>みんなに言葉が1つ配られます。でも、<b>ウルフだけは違う言葉</b>です。<br>自分がウルフかどうかは分かりません。</p>
+    <p class="cap">人数（あなた＋CPU）</p>
+    <div id="counts" class="choices"></div>
+    <button id="start" class="btn">ゲームスタート</button>
+  </section>
+
+  <main id="table" class="table hidden">
+    <div id="me" class="me"></div>
+    <ul id="players" class="players"></ul>
+    <div class="columns">
+      <div id="log" class="log" aria-live="polite"></div>
+      <div id="actions" class="actions"></div>
+    </div>
+  </main>
+
+  <p class="help">
+    <b>流れ：</b>順番に、自分の言葉の特徴を1つずつ言います（3周）→ ウルフだと思う人に投票。<br>
+    <b>勝ち：</b>ウルフを追放すれば村人側の勝ち。違う人が追放されたら、ウルフの勝ち。<br>
+    <b>逆転：</b>追放されたウルフが、みんなの言葉を当てたら、ウルフの勝ち。<br>
+    ウルフは6人までは1人、7人からは2人。投票が同数のときは、くじ引きで決めます。
+  </p>
+
+  <script src="../sound.js" data-bgm="village"></script>
+  <script src="wordwolf.js"></script>
+  <script src="wordwolfMain.js"></script>
+</body>
+</html>

@@ -106,3 +106,35 @@ button:not(.card), .tab { min-height: 48px; min-width: 72px; }
 .tab { display: inline-flex; align-items: center; justify-content: center; }
 .row { gap: 10px; }
 .big, #setup .big { min-height: 62px; min-width: 240px; font-size: 22px; }
+
+/* 神経衰弱・豚のしっぽ・たこ焼き・スピード・ソリティア */
+.gap { display: inline-block; width: 64px; height: 94px; flex: none; }
+.memory { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 640px; }
+@media (max-width: 560px) { .memory { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.memory .card, .memory .gap { width: 100%; height: auto; aspect-ratio: 2 / 3; border-width: 2px; border-radius: 6px; font-size: 18px; }
+.memory .card.back { font-size: 14px; }
+.memory .card small { left: 1px; top: 0; font-size: 9px; }
+.ring { position: relative; width: min(94vw, 420px); aspect-ratio: 1; }
+.ring > .card { position: absolute; width: 7%; height: 11%; border-width: 1px; border-radius: 4px; }
+.ring .center { position: absolute; inset: 28%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.plate { display: grid; grid-template-columns: repeat(5, auto); gap: 3px; justify-content: center; }
+.plate .card { width: 30px; height: 44px; border-width: 2px; border-radius: 6px; font-size: 14px; }
+.plate .card small { left: 1px; top: 0; font-size: 8px; }
+.plate.mine { gap: 8px; }
+.plate.mine .card { width: 52px; height: 76px; font-size: 24px; }
+.plate.mine .card small { left: 3px; top: 1px; font-size: 11px; }
+.sol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: start; width: 100%; max-width: 520px; }
+.sol .card, .sol button.space { width: 100%; height: auto; min-width: 0; min-height: 0; aspect-ratio: 2 / 3; border-width: 2px; border-radius: 6px; font-size: 18px; }
+.sol button.space { padding: 0; opacity: .5; }
+.sol .card small { left: 2px; top: 0; font-size: 10px; }
+.sol .waste { position: relative; }
+.sol .waste > * + * { position: absolute; top: 0; left: 0; }
+.sol .waste > :nth-child(2) { left: 25%; }
+.sol .waste > :nth-child(3) { left: 50%; }
+.sol .column { display: flex; flex-direction: column; min-width: 0; }
+/* 重ねて、上の札の数字が見えるようにする（% は列のはばが基準） */
+.sol .column > * + * { margin-top: -112%; }
+.sol .column > .back + * { margin-top: -132%; }
+.sol .column .card { align-items: flex-start; padding-top: 14%; }
+.sol .column .card:last-child { align-items: center; padding-top: 0; }
+#hand .plate .card:disabled { opacity: 1; }

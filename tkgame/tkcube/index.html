@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>TKキューブ</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html">← TKゲーム</a>
+    <h1>TKキューブ</h1>
+  </header>
+  <div class="row">
+    <button type="button" id="size2">2×2×2</button>
+    <button type="button" id="size3">3×3×3</button>
+    <button type="button" id="size4">4×4×4</button>
+  </div>
+  <div class="row">
+    <button type="button" id="on">ガイド有り</button>
+    <button type="button" id="off">ガイド無し</button>
+  </div>
+  <p id="time"></p>
+  <p id="best"></p>
+  <canvas id="view" width="700" height="700"></canvas>
+  <p id="message" aria-live="polite"></p>
+  <p id="left"></p>
+  <div class="row">
+    <button type="button" id="mix">まぜる</button>
+    <button type="button" id="step">1手すすめる</button>
+    <button type="button" id="back">向きをもどす</button>
+  </div>
+  <p class="help">キューブの上を<b>なぞる</b>と、その段が回る。キューブの外をなぞると、見る向きが変わる。<br>キーボード: R L U D F B で面を回す（Shiftで逆回し）。矢印キーで向きを変える。<br>ガイド有りは、次に回す段を矢印で教える（まぜた手と自分の手を逆にたどる道）。</p>
+  <script src="../sound.js" data-bgm="lounge"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
