@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1026">
+<title>チェス</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../tkboard/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../tkboard/index.html">← TK板ゲーム</a>
+    <h1 id="name">チェス</h1>
+  </header>
+
+  <section id="setup">
+    <h2>あそび方</h2>
+    <div id="mode" class="row"></div>
+    <div id="cpuOptions">
+      <h2>CPUのつよさ</h2>
+      <div id="level" class="row"></div>
+      <h2>あなたの番</h2>
+      <div id="you" class="row"></div>
+    </div>
+    <ul>
+      <li>相手のキングをチェックメイトしたら勝ち</li>
+      <li>キャスリング・アンパッサン・ポーンの成りもできる</li>
+      <li>ステイルメイト・駒不足・50手ルール・同じ形が3回は引き分け</li>
+    </ul>
+    <button id="start" class="big">スタート</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="row"><div id="side0" class="score"></div><div id="side1" class="score"></div></div>
+    <p id="message" aria-live="polite"></p>
+    <div id="board"></div>
+    <div class="row"><button id="quit">やめる</button></div>
+  </section>
+
+  <div id="modal" hidden>
+    <div class="box">
+      <h2 id="modal-title"></h2>
+      <p id="modal-score"></p>
+      <div id="modal-buttons" class="row"></div>
+    </div>
+  </div>
+
+  <script src="../sound.js" data-bgm="lounge"></script>
+  <script src="../tkboard/ai.js"></script>
+  <script src="logic.js"></script>
+  <script src="../tkboard/ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

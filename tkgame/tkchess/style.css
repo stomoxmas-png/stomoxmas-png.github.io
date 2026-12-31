@@ -1,0 +1,10 @@
+#board { border: 3px solid #5a3d14; box-sizing: content-box; }
+#board .cell.light { background: #eed9b7; }
+#board .cell.dark { background: #a9784f; }
+#board .cell.last { box-shadow: inset 0 0 0 100px rgba(255, 224, 80, .4); }
+#board .cell.picked { background: #7fd6e6; }
+#board .cell.target::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 90, 200, .55); }
+#board .cell.target.take::after { width: 90%; height: 90%; background: none; border: 3px solid rgba(20, 90, 200, .8); }
+.man { font-size: 9.5cqw; font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; }
+.man.white { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 1px #000; }
+.man.black { color: #141414; text-shadow: 0 0 2px rgba(255, 255, 255, .7); }
